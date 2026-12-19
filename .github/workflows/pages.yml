@@ -1,0 +1,37 @@
+# Deploys docs/ (banner images only) to GitHub Pages. Called by generate.yml and review.yml after they
+# commit new banners: pushes made with GITHUB_TOKEN do not trigger a Pages build, so the deployment
+# is done here with the official Pages actions. Repo setting: Settings -> Pages -> Source: GitHub Actions.
+name: pages
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write      # deploy to Pages
+      id-token: write   # required by deploy-pages to verify the deployment's origin
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main   # include the commit the calling job just pushed
+          persist-credentials: false
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: docs
+
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

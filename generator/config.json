@@ -1,0 +1,297 @@
+{
+  "language": {
+    "code": "de-CH",
+    "name": "Schweizer Hochdeutsch",
+    "rules": [
+      "Schreiben Sie Schweizer Hochdeutsch: immer \"ss\", nie \"ß\".",
+      "Formelle Anrede mit \"Sie\", \"Ihr\", \"Ihnen\". Niemals \"du\" oder \"ihr\" (2. Person Plural).",
+      "Professionell, freundlich, vertrauenswürdig. Keine Übertreibungen, keine Umgangssprache."
+    ]
+  },
+  "business": {
+    "name": "nnclean",
+    "phone": "076 761 79 37",
+    "whatsapp": "",
+    "email": "info@nnclean.ch",
+    "website": "www.nnclean.ch"
+  },
+  "service_area": {
+    "name": "Region Bern",
+    "canton": "CH-BE",
+    "latitude": 47.03,
+    "longitude": 7.47
+  },
+  "services": {
+    "cleaning": {
+      "label": "Reinigung",
+      "weight": 40,
+      "ribbon": "Professionelle Reinigung",
+      "icon": "cleaning_services",
+      "features": [
+        {
+          "icon": "home",
+          "title": "Wohnungs-\nreinigung",
+          "sub": "gründlich"
+        },
+        {
+          "icon": "key",
+          "title": "End-\nreinigung",
+          "sub": "mit Abgabegarantie"
+        },
+        {
+          "icon": "window",
+          "title": "Fenster-\nreinigung",
+          "sub": "streifenfrei"
+        },
+        {
+          "icon": "business",
+          "title": "Büro-\nreinigung",
+          "sub": "regelmässig"
+        }
+      ],
+      "highlights": [
+        {
+          "icon": "auto_awesome",
+          "text": "Gründlich bis ins Detail"
+        },
+        {
+          "icon": "task_alt",
+          "text": "Zuverlässig und sorgfältig"
+        },
+        {
+          "icon": "schedule",
+          "text": "Mehr Zeit für Sie"
+        },
+        {
+          "icon": "location_on",
+          "text": "In der Region Bern"
+        }
+      ]
+    },
+    "disposal": {
+      "label": "Demontage & Entsorgung",
+      "weight": 35,
+      "ribbon": "Demontage & Entsorgung",
+      "icon": "recycling",
+      "features": [
+        {
+          "icon": "handyman",
+          "title": "Demontage",
+          "sub": "fachgerecht"
+        },
+        {
+          "icon": "delete_sweep",
+          "title": "Räumung",
+          "sub": "Keller & Estrich"
+        },
+        {
+          "icon": "local_shipping",
+          "title": "Entsorgung",
+          "sub": "umweltgerecht"
+        },
+        {
+          "icon": "recycling",
+          "title": "Recycling",
+          "sub": "sauber getrennt"
+        }
+      ],
+      "highlights": [
+        {
+          "icon": "handyman",
+          "text": "Demontage inklusive"
+        },
+        {
+          "icon": "recycling",
+          "text": "Fachgerechtes Recycling"
+        },
+        {
+          "icon": "task_alt",
+          "text": "Alles aus einer Hand"
+        },
+        {
+          "icon": "location_on",
+          "text": "In der Region Bern"
+        }
+      ]
+    },
+    "moving": {
+      "label": "Umzug",
+      "weight": 25,
+      "ribbon": "Ihr Umzug mit nnclean",
+      "icon": "local_shipping",
+      "features": [
+        {
+          "icon": "package_2",
+          "title": "Einpacken",
+          "sub": "sicher verpackt"
+        },
+        {
+          "icon": "local_shipping",
+          "title": "Transport",
+          "sub": "zuverlässig"
+        },
+        {
+          "icon": "home",
+          "title": "Auspacken",
+          "sub": "im neuen Zuhause"
+        },
+        {
+          "icon": "cleaning_services",
+          "title": "End-\nreinigung",
+          "sub": "auf Wunsch"
+        }
+      ],
+      "highlights": [
+        {
+          "icon": "package_2",
+          "text": "Einpacken bis Auspacken"
+        },
+        {
+          "icon": "cleaning_services",
+          "text": "Endreinigung auf Wunsch"
+        },
+        {
+          "icon": "task_alt",
+          "text": "Alles aus einer Hand"
+        },
+        {
+          "icon": "location_on",
+          "text": "In der Region Bern"
+        }
+      ]
+    }
+  },
+  "content_types": {
+    "tip": {
+      "label": "Tipp",
+      "card_title": "Gut zu wissen",
+      "instruction": "Ein konkreter, praktischer Tipp, den die Leserin oder der Leser sofort anwenden kann. Danach kurzer Hinweis, dass nnclean die Arbeit gerne übernimmt."
+    },
+    "offer": {
+      "label": "Unser Angebot",
+      "card_title": "Ihre Vorteile",
+      "instruction": "Stellen Sie die Dienstleistung und ihren Nutzen vor. KEINE Preise, Rabatte, Aktionen, Gutscheine oder Fristen erfinden."
+    },
+    "before_after": {
+      "label": "Vorher / Nachher",
+      "card_title": "Das Ergebnis",
+      "instruction": "Beschreiben Sie anschaulich den Unterschied vorher und nachher (allgemein, ohne erfundene Kundengeschichten, Namen oder Orte)."
+    },
+    "faq": {
+      "label": "Häufige Frage",
+      "card_title": "Kurz erklärt",
+      "instruction": "Eine typische Kundenfrage als Überschrift und eine klare, kurze Antwort im Text."
+    },
+    "seasonal_reminder": {
+      "label": "Saison",
+      "card_title": "Warum jetzt?",
+      "instruction": "Eine freundliche Erinnerung, warum gerade jetzt der richtige Zeitpunkt ist, mit Bezug auf Saison oder Feiertage."
+    }
+  },
+  "banner_copy": {
+    "cta_badge": "Jetzt\nTermin\nsichern!",
+    "features_title": "Unsere Leistungen",
+    "contact_title": "Kontaktieren Sie uns",
+    "contact_sub": "für eine unverbindliche Offerte!"
+  },
+  "highlight_icons": [
+    "auto_awesome",
+    "task_alt",
+    "schedule",
+    "location_on",
+    "verified_user",
+    "home",
+    "key",
+    "window",
+    "sunny",
+    "eco",
+    "recycling",
+    "local_shipping",
+    "package_2",
+    "handyman",
+    "cleaning_services",
+    "calendar_month",
+    "sentiment_satisfied",
+    "water_drop",
+    "ac_unit"
+  ],
+  "rotation": {
+    "history_file": "history.json",
+    "service_window": 12,
+    "avoid_last_topics": 6,
+    "avoid_last_content_types": 2,
+    "priority_override": 3
+  },
+  "holidays": {
+    "lookahead_days": 14,
+    "lookbehind_days": 2
+  },
+  "gemini": {
+    "model": "gemini-3.5-flash-lite",
+    "temperature": 0.8,
+    "timeout_s": 60,
+    "max_attempts": 3
+  },
+  "photos": {
+    "_note": "Order: assets/photos library, Pexels (free, PEXELS_API_KEY), Pixabay (free, PIXABAY_API_KEY), then Gemini image. Gemini image is NOT free (about USD 0.04/image) and needs billing on the Google project, so it is off by default.",
+    "gemini_image": {
+      "enabled": false,
+      "model": "gemini-3.1-flash-lite-image",
+      "aspect_ratio": "3:4",
+      "image_size": "2K",
+      "api_revision": "2026-05-20"
+    }
+  },
+  "storage": {
+    "_note": "Paths are relative to the repo root. public_base_url is the GitHub Pages URL of pages_dir (set it once the repo exists). Everything here is public.",
+    "pending_dir": "pending",
+    "pages_dir": "docs/posts",
+    "public_base_url": ""
+  },
+  "meta": {
+    "_note": "Graph API settings. IDs and tokens come from GitHub Secrets (META_PAGE_ID, META_IG_USER_ID, META_PAGE_TOKEN, optional META_APP_SECRET), never from this file.",
+    "graph_version": "v27.0",
+    "platforms": [
+      "facebook",
+      "instagram"
+    ],
+    "public_url_wait_s": 300,
+    "container_wait_s": 300,
+    "caption_max_chars": 2200,
+    "hashtags_max": 30
+  },
+  "limits": {
+    "headline_max_chars": 24,
+    "accent_max_chars": 26,
+    "ribbon_max_chars": 34,
+    "subline_min_chars": 40,
+    "subline_max_chars": 160,
+    "highlight_max_chars": 26,
+    "highlights_min": 3,
+    "highlights_max": 4,
+    "caption_min_chars": 250,
+    "caption_max_chars": 1100,
+    "hashtags_max": 6,
+    "emojis_max": 3
+  },
+  "forbidden_patterns": [
+    "\\bmaler\\w*",
+    "\\bmalen\\b",
+    "\\bgipser\\w*",
+    "\\banstrich\\w*",
+    "\\bstreichen\\b",
+    "\\btapez\\w*"
+  ],
+  "base_hashtags": [
+    "#nnclean",
+    "#Bern"
+  ],
+  "caption_footer": "Kontakt: {phone} | {email} | {website}",
+  "notify": {
+    "topic": "nnclean-posts",
+    "channel_id": "posts",
+    "title": "Neuer Beitrag zur Freigabe",
+    "body": "Der Beitrag vom {date} wartet auf Ihre Freigabe.",
+    "ttl_s": 604800
+  }
+}

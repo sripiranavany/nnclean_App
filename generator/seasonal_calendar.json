@@ -1,0 +1,486 @@
+{
+  "_note": "Topics for the weekly post. windows use MM-DD (a window may wrap over New Year). anchor 'easter' windows are days relative to Easter Sunday. priority: 1 low .. 3 high; an active priority-3 topic beats the normal service rotation. facts are the ONLY claims Gemini may make about nnclean, so the owner should review them. photo_queries are short English stock-photo searches (2-3 words work best on Pixabay), tried in order. banner.headline/accent are the fallback banner texts when Gemini is not used. image_scene is the English scene description for AI-generated backgrounds.",
+  "topics": [
+    {
+      "id": "fruehjahrsputz",
+      "title": "Frühjahrsputz",
+      "services": [
+        "cleaning"
+      ],
+      "windows": [
+        {
+          "start": "03-01",
+          "end": "05-15"
+        }
+      ],
+      "priority": 2,
+      "facts": [
+        "nnclean übernimmt den gründlichen Frühjahrsputz für Wohnungen und Häuser.",
+        "Fenster, Böden, Küche und Bad werden professionell gereinigt."
+      ],
+      "photo_queries": [
+        "spring cleaning",
+        "clean living room",
+        "bright living room"
+      ],
+      "banner": {
+        "headline": "Frühjahrsputz",
+        "accent": "ganz entspannt!"
+      },
+      "image_scene": "a sunlit living room after a thorough spring clean, open window with fresh spring blossoms outside, gleaming wooden floor"
+    },
+    {
+      "id": "endreinigung_umzugstermin",
+      "title": "Endreinigung mit Abgabegarantie",
+      "services": [
+        "cleaning",
+        "moving"
+      ],
+      "windows": [
+        {
+          "start": "03-01",
+          "end": "04-05"
+        },
+        {
+          "start": "06-01",
+          "end": "07-05"
+        },
+        {
+          "start": "09-01",
+          "end": "10-05"
+        }
+      ],
+      "priority": 3,
+      "facts": [
+        "Die offiziellen Umzugstermine in der Schweiz sind meist Ende März, Ende Juni und Ende September.",
+        "nnclean bietet die Endreinigung bei der Wohnungsabgabe mit Abgabegarantie an.",
+        "Frühzeitig einen Termin reservieren lohnt sich, weil die Nachfrage rund um die Umzugstermine hoch ist."
+      ],
+      "photo_queries": [
+        "empty apartment",
+        "empty clean room",
+        "apartment interior"
+      ],
+      "banner": {
+        "headline": "Endreinigung",
+        "accent": "mit Abgabegarantie"
+      },
+      "image_scene": "an empty, spotless apartment ready for handover, shiny floor, clean windows, a set of keys on the kitchen counter"
+    },
+    {
+      "id": "umzug_planen",
+      "title": "Umzug stressfrei planen",
+      "services": [
+        "moving"
+      ],
+      "windows": [
+        {
+          "start": "02-01",
+          "end": "03-31"
+        },
+        {
+          "start": "05-01",
+          "end": "06-30"
+        },
+        {
+          "start": "08-01",
+          "end": "09-30"
+        }
+      ],
+      "priority": 2,
+      "facts": [
+        "nnclean übernimmt Einpacken, Transport und Auspacken.",
+        "Umzug und Endreinigung aus einer Hand sparen Zeit und Koordination."
+      ],
+      "photo_queries": [
+        "moving boxes",
+        "cardboard boxes apartment",
+        "moving house"
+      ],
+      "banner": {
+        "headline": "Umzug geplant?",
+        "accent": "Wir packen mit an!"
+      },
+      "image_scene": "neatly packed and labelled moving boxes in a bright hallway, a roll of tape and a plant ready for the move"
+    },
+    {
+      "id": "ostern",
+      "title": "Sauber in die Ostertage",
+      "services": [
+        "cleaning"
+      ],
+      "windows": [
+        {
+          "anchor": "easter",
+          "from": -21,
+          "to": 0
+        }
+      ],
+      "priority": 2,
+      "facts": [
+        "Vor den Osterfeiertagen übernimmt nnclean die Reinigung, damit Sie die freien Tage geniessen können."
+      ],
+      "photo_queries": [
+        "easter table",
+        "spring table flowers",
+        "tulips interior"
+      ],
+      "banner": {
+        "headline": "Sauber",
+        "accent": "in die Ostertage!"
+      },
+      "image_scene": "a bright, clean dining table set for spring with tulips, sunlight through clean windows"
+    },
+    {
+      "id": "entruempelung_fruehling",
+      "title": "Keller und Estrich entrümpeln",
+      "services": [
+        "disposal"
+      ],
+      "windows": [
+        {
+          "start": "03-15",
+          "end": "05-31"
+        }
+      ],
+      "priority": 2,
+      "facts": [
+        "nnclean räumt Keller, Estrich und Garagen und entsorgt fachgerecht.",
+        "Wiederverwertbares wird dem Recycling zugeführt."
+      ],
+      "photo_queries": [
+        "storage room",
+        "basement shelves",
+        "tidy garage"
+      ],
+      "banner": {
+        "headline": "Keller & Estrich",
+        "accent": "endlich mit Platz!"
+      },
+      "image_scene": "a tidy, freshly cleared basement storage room with neatly stacked boxes and shelves"
+    },
+    {
+      "id": "fensterreinigung_sommer",
+      "title": "Klare Sicht: Fensterreinigung",
+      "services": [
+        "cleaning"
+      ],
+      "windows": [
+        {
+          "start": "05-15",
+          "end": "08-31"
+        }
+      ],
+      "priority": 2,
+      "facts": [
+        "nnclean reinigt Fenster und Rahmen streifenfrei."
+      ],
+      "photo_queries": [
+        "window cleaning",
+        "clean window",
+        "bright window room"
+      ],
+      "banner": {
+        "headline": "Klare Sicht",
+        "accent": "im Sommer!"
+      },
+      "image_scene": "a hand in a blue cleaning glove using a squeegee on a sparkling window, green summer garden outside"
+    },
+    {
+      "id": "entsorgung_herbst",
+      "title": "Platz schaffen vor dem Winter",
+      "services": [
+        "disposal"
+      ],
+      "windows": [
+        {
+          "start": "09-15",
+          "end": "11-15"
+        }
+      ],
+      "priority": 2,
+      "facts": [
+        "nnclean demontiert alte Möbel und entsorgt sie fachgerecht.",
+        "Wiederverwertbares wird dem Recycling zugeführt."
+      ],
+      "photo_queries": [
+        "old furniture",
+        "furniture recycling",
+        "cardboard recycling"
+      ],
+      "banner": {
+        "headline": "Platz schaffen",
+        "accent": "vor dem Winter!"
+      },
+      "image_scene": "old furniture neatly prepared for disposal next to sorted recycling bags in a clean garage, autumn light"
+    },
+    {
+      "id": "herbst_laub",
+      "title": "Herbst: Laub und Dachrinnen",
+      "services": [
+        "cleaning"
+      ],
+      "windows": [
+        {
+          "start": "10-01",
+          "end": "11-30"
+        }
+      ],
+      "priority": 1,
+      "facts": [
+        "Im Herbst sollten Laub und Schmutz aus Dachrinnen und Eingangsbereichen entfernt werden.",
+        "nnclean hilft bei der Reinigung rund ums Haus."
+      ],
+      "photo_queries": [
+        "autumn front door",
+        "autumn house entrance",
+        "autumn porch"
+      ],
+      "banner": {
+        "headline": "Sauber",
+        "accent": "durch den Herbst!"
+      },
+      "image_scene": "a clean house entrance with a freshly swept doorstep, colourful autumn leaves in the garden behind"
+    },
+    {
+      "id": "weihnachtsputz",
+      "title": "Entspannt in die Festtage",
+      "services": [
+        "cleaning"
+      ],
+      "windows": [
+        {
+          "start": "11-20",
+          "end": "12-23"
+        }
+      ],
+      "priority": 2,
+      "facts": [
+        "Vor Weihnachten übernimmt nnclean die Reinigung, damit Sie Zeit für Familie und Gäste haben."
+      ],
+      "photo_queries": [
+        "christmas living room",
+        "christmas interior",
+        "cozy living room"
+      ],
+      "banner": {
+        "headline": "Entspannt",
+        "accent": "in die Festtage!"
+      },
+      "image_scene": "a cosy, spotless living room decorated for Christmas, warm lights, clean windows with a winter view"
+    },
+    {
+      "id": "neujahr_neustart",
+      "title": "Sauberer Start ins neue Jahr",
+      "services": [
+        "cleaning",
+        "disposal"
+      ],
+      "windows": [
+        {
+          "start": "12-24",
+          "end": "01-20"
+        }
+      ],
+      "priority": 2,
+      "facts": [
+        "Ein neues Jahr ist ein guter Moment zum Ausmisten und für eine Grundreinigung.",
+        "nnclean entsorgt nicht mehr benötigte Gegenstände fachgerecht und mit Recycling."
+      ],
+      "photo_queries": [
+        "minimalist living room",
+        "clean living room",
+        "bright interior"
+      ],
+      "banner": {
+        "headline": "Sauberer Start",
+        "accent": "ins neue Jahr!"
+      },
+      "image_scene": "a minimalist, freshly cleaned living room on a bright winter morning, calm and uncluttered"
+    },
+    {
+      "id": "winter_eingang",
+      "title": "Winter: Schmutz im Eingangsbereich",
+      "services": [
+        "cleaning"
+      ],
+      "windows": [
+        {
+          "start": "12-01",
+          "end": "02-28"
+        }
+      ],
+      "priority": 1,
+      "facts": [
+        "Schnee, Nässe und Streusalz bringen im Winter viel Schmutz in Eingänge und Treppenhäuser.",
+        "nnclean übernimmt regelmässige Unterhaltsreinigungen."
+      ],
+      "photo_queries": [
+        "entrance hallway",
+        "front door hallway",
+        "winter front door"
+      ],
+      "banner": {
+        "headline": "Sauberer Eingang",
+        "accent": "auch im Winter!"
+      },
+      "image_scene": "a clean, dry entrance hall with a doormat and a wet umbrella, snowy street visible through the glass door"
+    },
+    {
+      "id": "unterhaltsreinigung",
+      "title": "Regelmässige Unterhaltsreinigung",
+      "services": [
+        "cleaning"
+      ],
+      "evergreen": true,
+      "priority": 1,
+      "facts": [
+        "nnclean bietet regelmässige Reinigungen für Wohnungen, Büros und Treppenhäuser."
+      ],
+      "photo_queries": [
+        "office cleaning",
+        "clean office",
+        "modern office interior"
+      ],
+      "banner": {
+        "headline": "Immer gepflegt",
+        "accent": "Woche für Woche"
+      },
+      "image_scene": "a bright, clean modern office with a cleaning trolley, polished floor"
+    },
+    {
+      "id": "grundreinigung",
+      "title": "Gründliche Grundreinigung",
+      "services": [
+        "cleaning"
+      ],
+      "evergreen": true,
+      "priority": 1,
+      "facts": [
+        "Bei einer Grundreinigung werden auch schwer erreichbare Stellen gründlich gereinigt."
+      ],
+      "photo_queries": [
+        "clean kitchen",
+        "kitchen interior",
+        "kitchen cleaning"
+      ],
+      "banner": {
+        "headline": "Grundreinigung",
+        "accent": "bis ins Detail"
+      },
+      "image_scene": "a spotless modern kitchen with shining surfaces, a hand in a blue glove wiping the counter"
+    },
+    {
+      "id": "moebel_demontage",
+      "title": "Möbel demontieren und entsorgen",
+      "services": [
+        "disposal"
+      ],
+      "evergreen": true,
+      "priority": 1,
+      "facts": [
+        "nnclean demontiert Möbel fachgerecht und entsorgt sie umweltgerecht."
+      ],
+      "photo_queries": [
+        "furniture tools",
+        "screwdriver furniture",
+        "tools workbench"
+      ],
+      "banner": {
+        "headline": "Alte Möbel?",
+        "accent": "Wir erledigen das!"
+      },
+      "image_scene": "hands with tools dismantling an old wooden wardrobe in a bright room"
+    },
+    {
+      "id": "recycling",
+      "title": "Fachgerecht entsorgen und recyceln",
+      "services": [
+        "disposal"
+      ],
+      "evergreen": true,
+      "priority": 1,
+      "facts": [
+        "nnclean trennt Entsorgungsgut und führt Wiederverwertbares dem Recycling zu."
+      ],
+      "photo_queries": [
+        "recycling bins",
+        "waste sorting",
+        "recycling"
+      ],
+      "banner": {
+        "headline": "Richtig entsorgen",
+        "accent": "und recyceln"
+      },
+      "image_scene": "neatly sorted recycling: cardboard, glass and metal in clean containers"
+    },
+    {
+      "id": "wohnungsaufloesung",
+      "title": "Räumung aus einer Hand",
+      "services": [
+        "disposal"
+      ],
+      "evergreen": true,
+      "priority": 1,
+      "facts": [
+        "nnclean räumt Wohnungen und Räume, demontiert Möbel und entsorgt fachgerecht."
+      ],
+      "photo_queries": [
+        "empty room",
+        "empty apartment",
+        "moving boxes"
+      ],
+      "banner": {
+        "headline": "Räumung",
+        "accent": "aus einer Hand"
+      },
+      "image_scene": "a cleared, empty room with clean floor and sunlight, a few boxes by the door"
+    },
+    {
+      "id": "umzug_aus_einer_hand",
+      "title": "Umzug aus einer Hand",
+      "services": [
+        "moving"
+      ],
+      "evergreen": true,
+      "priority": 1,
+      "facts": [
+        "nnclean übernimmt Einpacken, Transport und Auspacken.",
+        "Auf Wunsch kombinierbar mit Endreinigung und Entsorgung."
+      ],
+      "photo_queries": [
+        "moving boxes apartment",
+        "moving boxes",
+        "cardboard boxes"
+      ],
+      "banner": {
+        "headline": "Ihr Umzug",
+        "accent": "aus einer Hand"
+      },
+      "image_scene": "movers seen from behind carrying boxes into a bright new apartment"
+    },
+    {
+      "id": "umzug_checkliste",
+      "title": "Checkliste für den Umzug",
+      "services": [
+        "moving"
+      ],
+      "evergreen": true,
+      "priority": 1,
+      "facts": [
+        "Eine frühzeitige Planung macht den Umzug stressfrei.",
+        "nnclean übernimmt Einpacken, Transport und Auspacken."
+      ],
+      "photo_queries": [
+        "moving boxes",
+        "moving house",
+        "packing boxes"
+      ],
+      "banner": {
+        "headline": "Umzug planen",
+        "accent": "stressfrei & sicher"
+      },
+      "image_scene": "a clipboard checklist on top of moving boxes in a bright living room"
+    }
+  ]
+}

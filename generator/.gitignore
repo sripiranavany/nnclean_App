@@ -1,0 +1,16 @@
+# Local generation output (published images go to the Pages branch/folder, not here)
+out/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets: never commit (see CLAUDE.md security requirements)
+.env
+.env.*
+local.properties
+*.jks
+*.keystore
+service-account*.json
+google-services.json
+.cache/

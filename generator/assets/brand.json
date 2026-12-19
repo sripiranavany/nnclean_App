@@ -1,0 +1,37 @@
+{
+  "_note": "Colours extracted from assets/logo.png (python prepare_logo.py --colors). Fonts are SIL OFL (Google Fonts); icons are Material Symbols (Apache 2.0), pre-rendered by prepare_icons.py. Replace font files/weights here when the owner supplies the brand font; weight is ignored for static fonts.",
+  "colors": {
+    "primary": "#0F75BC",
+    "primary_dark": "#0F4C9D",
+    "deep": "#1F3A8F",
+    "navy": "#172B6E",
+    "accent": "#00A4E6",
+    "text_light": "#FFFFFF",
+    "text_dark": "#22304F",
+    "text_muted": "#5A6787",
+    "surface": "#FFFFFF",
+    "background_top": "#FFFFFF",
+    "background_bottom": "#EAF2FB",
+    "tint": "#E4EFFA",
+    "line": "#D5E2F2"
+  },
+  "fonts": {
+    "heavy": { "file": "fonts/Montserrat-Variable.ttf", "weight": 800 },
+    "bold": { "file": "fonts/Montserrat-Variable.ttf", "weight": 700 },
+    "semibold": { "file": "fonts/Montserrat-Variable.ttf", "weight": 600 },
+    "body": { "file": "fonts/Montserrat-Variable.ttf", "weight": 500 },
+    "script": { "file": "fonts/KaushanScript-Regular.ttf", "weight": null }
+  },
+  "seasons": {
+    "Winter": { "icon": "ac_unit", "color": "#7FB6E8" },
+    "Frühling": { "icon": "local_florist", "color": "#E98AAE" },
+    "Sommer": { "icon": "sunny", "color": "#F2B33D" },
+    "Herbst": { "icon": "eco", "color": "#E07B24" }
+  },
+  "logo": {
+    "source": "logo.png",
+    "file": "logo-mark.png",
+    "_tagline_note": "The source logo's tagline mentions 'Maler, Gipser' (not offered). prepare_logo.py erases this box (x0, y0, x1, y1 in source pixels) to build logo-mark.png.",
+    "tagline_box": [325, 900, 1150, 1000]
+  }
+}

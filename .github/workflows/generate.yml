@@ -1,0 +1,114 @@
+# Weekly draft: context -> Gemini text -> photo -> banners -> pending/<date>.json, then deploy the
+# banners to Pages and push a notification to the approval app. Nothing is published here.
+# The weekly commit also keeps the repo active (scheduled workflows stop after 60 days without activity).
+name: generate
+
+on:
+  schedule:
+    # Mondays 05:17 UTC = 06:17 (winter) / 07:17 (summer) in Switzerland. GitHub may start it 10-30 min late.
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Post date YYYY-MM-DD (empty = today)"
+        required: false
+        type: string
+        default: ""
+      force:
+        description: "Replace an unpublished draft for that date"
+        required: false
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: posts   # shared with publish.yml and review.yml
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write   # commit pending/, docs/posts/ and generator/history.json
+    outputs:
+      post_id: ${{ steps.gen.outputs.post_id }}
+    steps:
+      - name: Validate inputs
+        env:
+          DATE: ${{ inputs.date }}
+        run: |
+          [[ -z "$DATE" || "$DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "invalid date"; exit 1; }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: true
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install --disable-pip-version-check -r generator/requirements.txt
+
+      - name: Generate and stage
+        id: gen
+        env:
+          DATE: ${{ inputs.date }}
+          FORCE: ${{ inputs.force }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: |
+          DATE="${DATE:-$(TZ=Europe/Zurich date +%F)}"
+          args=(--date "$DATE" --stage --record)
+          [[ "$FORCE" == "true" ]] && args+=(--force)
+          python generator/generate.py "${args[@]}"
+          echo "post_id=$DATE" >> "$GITHUB_OUTPUT"
+
+      - name: Commit
+        env:
+          POST_ID: ${{ steps.gen.outputs.post_id }}
+        run: |
+          git config user.name "nnclean-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- pending docs/posts generator/history.json
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -m "Draft post ${POST_ID}"
+          git pull --rebase --quiet origin main
+          git push origin HEAD:main
+
+  pages:
+    needs: generate
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+
+  notify:
+    needs: [generate, pages]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install --disable-pip-version-check -r generator/requirements.txt
+
+      - name: Push notification
+        env:
+          POST_ID: ${{ needs.generate.outputs.post_id }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: python generator/notify.py "$POST_ID"

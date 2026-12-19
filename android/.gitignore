@@ -1,0 +1,20 @@
+# Build output and IDE files
+.gradle/
+.kotlin/
+build/
+/captures
+.idea/
+*.iml
+.cxx/
+.externalNativeBuild/
+# Machine-specific / secret: NEVER commit
+local.properties
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+service-account*.json
+.env
+.env.*
+*.apk
+*.aab

@@ -1,0 +1,103 @@
+# Owner actions from the Android app on a post waiting for approval:
+# reject, edit (new text, validated like Gemini output) or regenerate (new text and/or photo).
+# Triggered by workflow_dispatch with the same fine-grained token (Actions: read/write only).
+# The result is a new revision that again needs approval; nothing is published here.
+name: review
+
+on:
+  workflow_dispatch:
+    inputs:
+      post_id:
+        description: "Post ID (YYYY-MM-DD)"
+        required: true
+        type: string
+      action:
+        description: "What to do"
+        required: true
+        type: choice
+        options: [reject, edit, regenerate, regenerate_text, regenerate_photo]
+      content_sha256:
+        description: "SHA-256 of the version the app showed (stale versions are refused)"
+        required: true
+        type: string
+      edits:
+        description: "For edit: JSON object with the changed fields"
+        required: false
+        type: string
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: posts   # shared with publish.yml
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write   # to commit the new revision to pending/ and docs/posts/
+    steps:
+      - name: Validate inputs
+        env:
+          POST_ID: ${{ inputs.post_id }}
+          CONTENT_SHA256: ${{ inputs.content_sha256 }}
+        run: |
+          [[ "$POST_ID" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}(-[0-9]{1,2})?$ ]] || { echo "invalid post_id"; exit 1; }
+          [[ "$CONTENT_SHA256" =~ ^[0-9a-f]{64}$ ]] || { echo "invalid content_sha256"; exit 1; }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: true
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install --disable-pip-version-check -r generator/requirements.txt
+
+      - name: Apply
+        id: apply
+        env:
+          POST_ID: ${{ inputs.post_id }}
+          ACTION: ${{ inputs.action }}
+          CONTENT_SHA256: ${{ inputs.content_sha256 }}
+          REVIEW_EDITS: ${{ inputs.edits }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: |
+          case "$ACTION" in
+            reject)           args=(reject) ;;
+            edit)             args=(edit --edits-env REVIEW_EDITS) ;;
+            regenerate)       args=(regenerate --what both) ;;
+            regenerate_text)  args=(regenerate --what text) ;;
+            regenerate_photo) args=(regenerate --what photo) ;;
+            *) echo "unknown action"; exit 1 ;;
+          esac
+          python generator/review.py "$POST_ID" --expected-hash "$CONTENT_SHA256" "${args[@]}"
+
+      - name: Commit
+        env:
+          POST_ID: ${{ inputs.post_id }}
+          ACTION: ${{ inputs.action }}
+        run: |
+          git config user.name "nnclean-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- pending docs/posts   # only the post folders; a missing path must not fail
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -m "Review ${ACTION} for ${POST_ID}"
+          git pull --rebase --quiet origin main
+          git push origin HEAD:main
+
+  pages:
+    needs: review
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

@@ -1,0 +1,47 @@
+# This repo is PUBLIC (see generator/CLAUDE.md). Never commit secrets or private data.
+# generator/.gitignore and android/.gitignore add rules for their folders.
+
+# Not part of this project (email signature files)
+/gmail/
+
+# Secrets and keys: never commit
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+keystore.properties
+service-account*.json
+*-service-account*.json
+google-services.json
+GoogleService-Info.plist
+local.properties
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Generator local output and caches (published images go to docs/ via --stage)
+generator/out/
+generator/.cache/
+
+# Android / Gradle / IDE
+.gradle/
+.kotlin/
+build/
+.idea/
+*.iml
+captures/
+*.apk
+*.aab
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
