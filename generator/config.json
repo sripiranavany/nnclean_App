@@ -246,7 +246,7 @@
     "_note": "Paths are relative to the repo root. public_base_url is the GitHub Pages URL of pages_dir (set it once the repo exists). Everything here is public.",
     "pending_dir": "pending",
     "pages_dir": "docs/posts",
-    "public_base_url": ""
+    "public_base_url": "https://sripiranavany.github.io/nnclean_App/posts"
   },
   "meta": {
     "_note": "Graph API settings. IDs and tokens come from GitHub Secrets (META_PAGE_ID, META_IG_USER_ID, META_PAGE_TOKEN, optional META_APP_SECRET), never from this file.",
