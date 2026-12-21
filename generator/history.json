@@ -6,5 +6,13 @@
     "content_type": "tip",
     "headline": "Sauber",
     "photo": "https://pixabay.com/photos/cozy-hot-tea-candle-relaxation-10607923/"
+  },
+  {
+    "date": "2026-12-21",
+    "service": "disposal",
+    "topic_id": "wohnungsaufloesung",
+    "content_type": "offer",
+    "headline": "Räumung",
+    "photo": "https://pixabay.com/photos/real-estate-interior-house-luxury-9563983/"
   }
 ]

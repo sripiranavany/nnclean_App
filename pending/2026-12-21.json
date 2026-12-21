@@ -1,0 +1,158 @@
+{
+  "id": "2026-12-21",
+  "status": "approved_pending",
+  "revision": 0,
+  "created_at": "2026-12-21T05:20:33+00:00",
+  "language": "de-CH",
+  "text_source": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "banner_text": {
+    "headline": "Räumung",
+    "headline_accent": "aus einer Hand.",
+    "ribbon": "Demontage und Entsorgung",
+    "subline": "Wir räumen Ihre Räume, demontieren Möbel und entsorgen alles fachgerecht für Sie.",
+    "highlights": [
+      {
+        "icon": "task_alt",
+        "text": "Alles aus einer Hand"
+      },
+      {
+        "icon": "handyman",
+        "text": "Fachgerechte Demontage"
+      },
+      {
+        "icon": "recycling",
+        "text": "Fachgerechte Entsorgung"
+      }
+    ]
+  },
+  "caption_body": "Planen Sie eine Räumung und suchen nach Unterstützung in der Region Bern? Wir von nnclean entlasten Sie zuverlässig bei Ihrem Vorhaben. Wir räumen Wohnungen und Räume, demontieren Ihre Möbel fachgerecht und kümmern uns um die ordnungsgemässe Entsorgung. Überlassen Sie diese Arbeiten unserem erfahrenen Team und gewinnen Sie wertvolle Zeit für andere Dinge. Kontaktieren Sie uns für eine unverbindliche Beratung zu unseren Dienstleistungen. 🧹",
+  "caption": "Planen Sie eine Räumung und suchen nach Unterstützung in der Region Bern? Wir von nnclean entlasten Sie zuverlässig bei Ihrem Vorhaben. Wir räumen Wohnungen und Räume, demontieren Ihre Möbel fachgerecht und kümmern uns um die ordnungsgemässe Entsorgung. Überlassen Sie diese Arbeiten unserem erfahrenen Team und gewinnen Sie wertvolle Zeit für andere Dinge. Kontaktieren Sie uns für eine unverbindliche Beratung zu unseren Dienstleistungen. 🧹\n\nKontakt: 076 761 79 37 | info@nnclean.ch | www.nnclean.ch\n\n#nnclean #Bern #Entsorgung",
+  "hashtags": [
+    "#nnclean",
+    "#Bern",
+    "#Entsorgung"
+  ],
+  "images": {
+    "feed": "feed-96dd78cb6e.jpg",
+    "story": "story-d6e236640a.jpg"
+  },
+  "photo_credit": {
+    "source": "Pixabay",
+    "photographer": "23555986",
+    "url": "https://pixabay.com/photos/real-estate-interior-house-luxury-9563983/",
+    "tags": "real estate, interior, house, luxury, sofa, living room, table, floor, wooden, chair, decor, pillow, cabinet, bed room, "
+  },
+  "ai_generated": false,
+  "content_sha256": "77ba051d3df63c974931754869f479bfe4f0d92dcb8ab5b6472e04ea3bf7ecbc",
+  "context": {
+    "date": "2026-12-21",
+    "weekday": "Montag",
+    "season": "Winter",
+    "service_area": "Region Bern",
+    "service": "disposal",
+    "service_label": "Demontage & Entsorgung",
+    "topic_id": "wohnungsaufloesung",
+    "topic_title": "Räumung aus einer Hand",
+    "topic_facts": [
+      "nnclean räumt Wohnungen und Räume, demontiert Möbel und entsorgt fachgerecht."
+    ],
+    "photo_query": "empty room",
+    "photo_queries": [
+      "empty room",
+      "empty apartment",
+      "moving boxes"
+    ],
+    "image_scene": "a cleared, empty room with clean floor and sunlight, a few boxes by the door",
+    "content_type": "offer",
+    "content_type_label": "Unser Angebot",
+    "content_type_instruction": "Stellen Sie die Dienstleistung und ihren Nutzen vor. KEINE Preise, Rabatte, Aktionen, Gutscheine oder Fristen erfinden.",
+    "card_title": "Ihre Vorteile",
+    "service_ribbon": "Demontage & Entsorgung",
+    "service_icon": "recycling",
+    "features": [
+      {
+        "icon": "handyman",
+        "title": "Demontage",
+        "sub": "fachgerecht"
+      },
+      {
+        "icon": "delete_sweep",
+        "title": "Räumung",
+        "sub": "Keller & Estrich"
+      },
+      {
+        "icon": "local_shipping",
+        "title": "Entsorgung",
+        "sub": "umweltgerecht"
+      },
+      {
+        "icon": "recycling",
+        "title": "Recycling",
+        "sub": "sauber getrennt"
+      }
+    ],
+    "default_highlights": [
+      {
+        "icon": "handyman",
+        "text": "Demontage inklusive"
+      },
+      {
+        "icon": "recycling",
+        "text": "Fachgerechtes Recycling"
+      },
+      {
+        "icon": "task_alt",
+        "text": "Alles aus einer Hand"
+      },
+      {
+        "icon": "location_on",
+        "text": "In der Region Bern"
+      }
+    ],
+    "banner_fallback": {
+      "headline": "Räumung",
+      "accent": "aus einer Hand"
+    },
+    "holidays": [
+      {
+        "date": "2026-12-25",
+        "name": "Weihnachten",
+        "days_from_now": 4
+      },
+      {
+        "date": "2026-12-26",
+        "name": "Stephanstag",
+        "days_from_now": 5
+      },
+      {
+        "date": "2027-01-01",
+        "name": "Neujahr",
+        "days_from_now": 11
+      },
+      {
+        "date": "2027-01-02",
+        "name": "Berchtoldstag",
+        "days_from_now": 12
+      }
+    ],
+    "weather": {
+      "days": 7,
+      "temp_max_avg_c": 6.5,
+      "temp_min_avg_c": 1.8,
+      "precipitation_total_mm": 10.0,
+      "wet_days": 1,
+      "snow_days": 0,
+      "dominant": "regnerisch"
+    },
+    "warnings": []
+  },
+  "image_urls": {
+    "feed": "https://sripiranavany.github.io/nnclean_App/posts/2026-12-21/feed-96dd78cb6e.jpg",
+    "story": "https://sripiranavany.github.io/nnclean_App/posts/2026-12-21/story-d6e236640a.jpg"
+  },
+  "publish": {
+    "facebook": null,
+    "instagram": null
+  }
+}
