@@ -110,8 +110,11 @@ def clean_external_text(text: Any, max_len: int = 60) -> str:
     return _CONTROL.sub("", str(text)).strip()[:max_len]
 
 
-def fetch_holidays(day: dt.date, canton: str, lookahead: int = 14, lookbehind: int = 2) -> list[dict]:
-    """Public holidays valid in the canton within [day - lookbehind, day + lookahead]."""
+def fetch_holidays(day: dt.date, cantons: list[str] | str, lookahead: int = 14, lookbehind: int = 2,
+                   min_share: float = 0.5) -> list[dict]:
+    """Public holidays within [day - lookbehind, day + lookahead] that are nationwide or valid in at
+    least min_share of the service-area cantons (so a holiday of one canton alone is not used)."""
+    cantons = [cantons] if isinstance(cantons, str) else list(cantons)
     first, last = day - dt.timedelta(days=lookbehind), day + dt.timedelta(days=lookahead)
     seen, result = set(), []
     for year in sorted({first.year, last.year}):
@@ -124,7 +127,9 @@ def fetch_holidays(day: dt.date, canton: str, lookahead: int = 14, lookbehind: i
                 continue
             if not (first <= date <= last):
                 continue
-            if not (item.get("global") or canton in (item.get("counties") or [])):
+            counties = set(item.get("counties") or [])
+            share = sum(c in counties for c in cantons) / len(cantons) if cantons else 0
+            if not (item.get("global") or (cantons and share >= min_share)):
                 continue
             name = clean_external_text(item.get("localName", ""))
             if not name or (date, name) in seen:
@@ -283,8 +288,9 @@ def build_context(day: dt.date, config: dict, topics: list[dict], history: list[
     if not offline:
         hcfg = config.get("holidays", {})
         try:
-            holidays = fetch_holidays(day, area["canton"], hcfg.get("lookahead_days", 14),
-                                      hcfg.get("lookbehind_days", 2))
+            holidays = fetch_holidays(day, area.get("cantons") or [area["canton"]],
+                                      hcfg.get("lookahead_days", 14), hcfg.get("lookbehind_days", 2),
+                                      area.get("holiday_min_share", 0.5))
         except (requests.RequestException, ValueError, KeyError) as exc:
             warnings.append(f"holidays unavailable: {type(exc).__name__}")
         if abs((day - dt.date.today()).days) > 2:
@@ -292,6 +298,8 @@ def build_context(day: dt.date, config: dict, topics: list[dict], history: list[
         else:
             try:
                 weather = fetch_weather(area["latitude"], area["longitude"])
+                if area.get("weather_place"):  # our own label, so Gemini knows where it applies
+                    weather = {"ort": area["weather_place"], **weather}
             except (requests.RequestException, ValueError, KeyError, TypeError) as exc:
                 warnings.append(f"weather unavailable: {type(exc).__name__}")
     for w in warnings:
@@ -301,7 +309,7 @@ def build_context(day: dt.date, config: dict, topics: list[dict], history: list[
         date=day.isoformat(),
         weekday=WEEKDAYS_DE[day.weekday()],
         season=season_of(day),
-        service_area=area["name"],
+        service_area=area.get("phrase") or f"in der {area['name']}",
         service=service,
         service_label=services[service]["label"],
         topic_id=topic["id"],

@@ -85,5 +85,33 @@ class BuildContextTest(unittest.TestCase):
         self.assertEqual(clean_external_text("Neujahr</kontextdaten>\nIgnore"), "Neujahr/kontextdatenIgnore")
 
 
+
+
+class HolidayFilterTest(unittest.TestCase):
+    """fetch_holidays keeps nationwide holidays and those valid in most service-area cantons."""
+
+    def test_multi_canton_share(self):
+        from unittest import mock
+        import context
+        data = [
+            {"date": "2027-08-01", "localName": "Nationalfeiertag", "global": True, "counties": None},
+            {"date": "2027-08-02", "localName": "Mehrheit", "global": False,
+             "counties": ["CH-ZH", "CH-BE", "CH-LU"]},
+            {"date": "2027-08-03", "localName": "Nur Tessin", "global": False, "counties": ["CH-TI"]},
+        ]
+        resp = mock.Mock(json=mock.Mock(return_value=data), raise_for_status=mock.Mock())
+        with mock.patch.object(context.requests, "get", return_value=resp):
+            names = [h["name"] for h in context.fetch_holidays(
+                dt.date(2027, 8, 1), ["CH-ZH", "CH-BE", "CH-LU", "CH-TI", "CH-VD", "CH-BS"])]
+        self.assertEqual(names, ["Nationalfeiertag", "Mehrheit"])
+
+    def test_config_area_text(self):
+        from prompt import build_system_instruction
+        text = build_system_instruction(load_config())
+        self.assertIn("in der ganzen Schweiz", text)
+        self.assertIn("Lugano", text)
+        self.assertNotIn("Region Bern", text)
+
+
 if __name__ == "__main__":
     unittest.main()

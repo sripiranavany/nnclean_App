@@ -45,7 +45,7 @@ class ValidateTest(unittest.TestCase):
     def test_good_post(self):
         result = self.check()
         self.assertTrue(result.ok, result.errors)
-        self.assertEqual(result.post["hashtags"], ["#nnclean", "#Bern", "#Weihnachtsputz", "#Reinigung"])
+        self.assertEqual(result.post["hashtags"], ["#nnclean", "#Schweiz", "#Weihnachtsputz", "#Reinigung"])
         self.assertEqual(result.post["highlights"][2]["icon"], "task_alt")  # unknown icon replaced
 
     def test_eszett_replaced(self):

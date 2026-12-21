@@ -66,7 +66,7 @@ WhatsApp Status
 
 ## Business details (from https://www.nnclean.ch/)
 - Services (CONFIRMED by owner): Reinigungsdienste (cleaning), Umzugsdienstleistungen (moving: packing, transport, unpacking), Demontage & Entsorgung (dismantling, disposal, recycling). Painting is NOT offered, so never write posts about it.
-- Location: Hofwilstrasse 138, 3053 Münchenbuchsee (Bern region). Service area not listed on site, so assume Bern region unless the owner says otherwise.
+- Location: Hofwilstrasse 138, 3053 Münchenbuchsee (Bern region). Service area: see "Decisions on open questions".
 - Tone: formal German, polite "Sie" form, professional and polished (site uses words like Exzellenz, Leidenschaft, stressfreies Leben)
 - Contact: info@nnclean.ch, 076 761 79 37
 - Social (CONFIRMED by the owner on 2026-12-19; the earlier links found on the website were outdated or cached, so do not use them):
@@ -84,7 +84,7 @@ WhatsApp Status
 - Pending-post storage: JSON files in the repo (e.g. pending/YYYY-MM-DD.json), read via GitHub API. Firestore is a later option.
 - Service priority for post rotation: cleaning and disposal = highest, moving = high. Use weighted rotation (e.g. cleaning 40%, disposal 35%, moving 25%), configurable in generator/config.json.
 - Fonts and colours: extract colours from the logo (Pillow / colorthief) and pick a professional look. Pick a clean, professional free font (Google Fonts, e.g. Inter, Poppins or Montserrat; check the logo's lettering for the closest match). Store them in one config file (generator/assets/brand.json) so they are easy to change.
-- Service area: Bern for now. Keep it in a config file (generator/config.json) so it can be changed later without code changes.
+- Service area (CONFIRMED 2026-12-21): Zürich, Bern, Basel, Luzern, Lausanne, Lugano, Solothurn, Aarau, Wallisellen, Rüschlikon; posts say "in der ganzen Schweiz". All in generator/config.json `service_area` (cities, cantons for holidays: a holiday counts if nationwide or valid in at least half of the cantons; weather from Bern). Posts stay German only.
 - GitHub repo is PUBLIC, so GitHub Pages is free. Never commit secrets; tokens only in GitHub Secrets. Pending posts and generated images are public, so only commit content that is meant to be published.
 
 ## Security requirements (the repo is PUBLIC, follow these strictly)

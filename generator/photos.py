@@ -202,7 +202,7 @@ def fetch_pixabay(queries: list[str] | str, seed: int, api_key: str | None = Non
 def image_prompt(scene: str, season: str) -> str:
     """Prompt from trusted calendar data only. No text in the image: Pillow sets all text."""
     return (
-        f"Photorealistic photograph: {scene}. Setting: a modern, bright Swiss home in the Bern region, "
+        f"Photorealistic photograph: {scene}. Setting: a modern, bright Swiss home, "
         f"{SEASON_EN.get(season, '')} season, natural daylight. Style: high-end interior / lifestyle "
         "photography, sharp focus, natural colours, clean and inviting, plenty of calm space. "
         "Strictly no text, letters, numbers, signs, logos, brand names or watermarks. "

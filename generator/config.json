@@ -16,8 +16,33 @@
     "website": "www.nnclean.ch"
   },
   "service_area": {
-    "name": "Region Bern",
-    "canton": "CH-BE",
+    "name": "Schweiz",
+    "phrase": "in der ganzen Schweiz",
+    "cities": [
+      "Zürich",
+      "Bern",
+      "Basel",
+      "Luzern",
+      "Lausanne",
+      "Lugano",
+      "Solothurn",
+      "Aarau",
+      "Wallisellen",
+      "Rüschlikon"
+    ],
+    "headquarters": "Münchenbuchsee (BE)",
+    "cantons": [
+      "CH-ZH",
+      "CH-BE",
+      "CH-BS",
+      "CH-LU",
+      "CH-VD",
+      "CH-TI",
+      "CH-SO",
+      "CH-AG"
+    ],
+    "holiday_min_share": 0.5,
+    "weather_place": "Bern",
     "latitude": 47.03,
     "longitude": 7.47
   },
@@ -64,7 +89,7 @@
         },
         {
           "icon": "location_on",
-          "text": "In der Region Bern"
+          "text": "In der ganzen Schweiz"
         }
       ]
     },
@@ -110,7 +135,7 @@
         },
         {
           "icon": "location_on",
-          "text": "In der Region Bern"
+          "text": "In der ganzen Schweiz"
         }
       ]
     },
@@ -156,7 +181,7 @@
         },
         {
           "icon": "location_on",
-          "text": "In der Region Bern"
+          "text": "In der ganzen Schweiz"
         }
       ]
     }
@@ -284,7 +309,7 @@
   ],
   "base_hashtags": [
     "#nnclean",
-    "#Bern"
+    "#Schweiz"
   ],
   "caption_footer": "Kontakt: {phone} | {email} | {website}",
   "notify": {
