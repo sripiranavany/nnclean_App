@@ -32,6 +32,24 @@ class PhotoTest(unittest.TestCase):
             photo = photos.pick_local("weihnachtsputz", "cleaning", seed=1, library=Path(tmp))
             self.assertEqual(photo.credit["source"], "library")
 
+    def test_only_jpeg_png_webp_decoded(self):
+        for fmt in ("JPEG", "PNG", "WEBP"):
+            buf = io.BytesIO()
+            Image.new("RGB", (8, 8)).save(buf, fmt)
+            self.assertEqual(photos._decode(buf.getvalue()).size, (8, 8))
+        for fmt in ("TIFF", "BMP", "GIF"):
+            buf = io.BytesIO()
+            Image.new("RGB", (8, 8)).save(buf, fmt)
+            with self.assertRaises(OSError):
+                photos._decode(buf.getvalue())
+
+    def test_library_bad_format_skipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "cleaning").mkdir()
+            Image.new("RGB", (20, 20)).save(Path(tmp) / "cleaning" / "a.jpg", "TIFF")  # renamed TIFF
+            with self.assertLogs("photos", "WARNING"):
+                self.assertIsNone(photos.pick_local("x", "cleaning", seed=1, library=Path(tmp)))
+
     def test_gemini_image_parsed_and_key_in_header(self):
         resp = mock.Mock(status_code=200)
         resp.json.return_value = {"steps": [{"type": "model_output", "content": [

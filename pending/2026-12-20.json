@@ -1,0 +1,158 @@
+{
+  "id": "2026-12-20",
+  "status": "approved_pending",
+  "revision": 0,
+  "created_at": "2026-12-20T20:49:06+00:00",
+  "language": "de-CH",
+  "text_source": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "banner_text": {
+    "headline": "Sauber",
+    "headline_accent": "in die Festtage!",
+    "ribbon": "Professionelle Reinigung",
+    "subline": "Geniessen Sie die besinnliche Zeit. Wir sorgen für glänzende Räume.",
+    "highlights": [
+      {
+        "icon": "cleaning_services",
+        "text": "Gründliche Reinigung"
+      },
+      {
+        "icon": "schedule",
+        "text": "Mehr Freizeit für Sie"
+      },
+      {
+        "icon": "task_alt",
+        "text": "Zuverlässiger Service"
+      }
+    ]
+  },
+  "caption_body": "Die Festtage stehen vor der Tür und oft fehlt die Zeit für eine gründliche Reinigung. Ein praktischer Tipp für den Alltag: Erledigen Sie kleinere Aufräumarbeiten schrittweise in den Tagen vor dem Besuch, anstatt alles auf den letzten Moment zu verschieben. So starten Sie wesentlich ruhiger in das Beisammensein. Vor Weihnachten übernimmt nnclean gerne die Reinigung für Sie, damit Sie wertvolle Zeit für Ihre Familie und Ihre Gäste haben. Lassen Sie sich entlasten und geniessen Sie die Feiertage in vollen Zügen. 🎄✨",
+  "caption": "Die Festtage stehen vor der Tür und oft fehlt die Zeit für eine gründliche Reinigung. Ein praktischer Tipp für den Alltag: Erledigen Sie kleinere Aufräumarbeiten schrittweise in den Tagen vor dem Besuch, anstatt alles auf den letzten Moment zu verschieben. So starten Sie wesentlich ruhiger in das Beisammensein. Vor Weihnachten übernimmt nnclean gerne die Reinigung für Sie, damit Sie wertvolle Zeit für Ihre Familie und Ihre Gäste haben. Lassen Sie sich entlasten und geniessen Sie die Feiertage in vollen Zügen. 🎄✨\n\nKontakt: 076 761 79 37 | info@nnclean.ch | www.nnclean.ch\n\n#nnclean #Bern #Reinigung",
+  "hashtags": [
+    "#nnclean",
+    "#Bern",
+    "#Reinigung"
+  ],
+  "images": {
+    "feed": "feed-066634e928.jpg",
+    "story": "story-807b04f7e8.jpg"
+  },
+  "photo_credit": {
+    "source": "Pixabay",
+    "photographer": "luz91827",
+    "url": "https://pixabay.com/photos/cozy-hot-tea-candle-relaxation-10607923/",
+    "tags": "cozy, steaming tea, hot drink, ceramic mug, tea, candlelight, candle, knitted blanket, chunky knit, armchair, leather, w"
+  },
+  "ai_generated": false,
+  "content_sha256": "7528c1389ffab1fb9d4eab96c1e4225ea92c92149a07d71ca92da2b99fa2ad5f",
+  "context": {
+    "date": "2026-12-20",
+    "weekday": "Sonntag",
+    "season": "Winter",
+    "service_area": "Region Bern",
+    "service": "cleaning",
+    "service_label": "Reinigung",
+    "topic_id": "weihnachtsputz",
+    "topic_title": "Entspannt in die Festtage",
+    "topic_facts": [
+      "Vor Weihnachten übernimmt nnclean die Reinigung, damit Sie Zeit für Familie und Gäste haben."
+    ],
+    "photo_query": "christmas living room",
+    "photo_queries": [
+      "christmas living room",
+      "christmas interior",
+      "cozy living room"
+    ],
+    "image_scene": "a cosy, spotless living room decorated for Christmas, warm lights, clean windows with a winter view",
+    "content_type": "tip",
+    "content_type_label": "Tipp",
+    "content_type_instruction": "Ein konkreter, praktischer Tipp, den die Leserin oder der Leser sofort anwenden kann. Danach kurzer Hinweis, dass nnclean die Arbeit gerne übernimmt.",
+    "card_title": "Gut zu wissen",
+    "service_ribbon": "Professionelle Reinigung",
+    "service_icon": "cleaning_services",
+    "features": [
+      {
+        "icon": "home",
+        "title": "Wohnungs-\nreinigung",
+        "sub": "gründlich"
+      },
+      {
+        "icon": "key",
+        "title": "End-\nreinigung",
+        "sub": "mit Abgabegarantie"
+      },
+      {
+        "icon": "window",
+        "title": "Fenster-\nreinigung",
+        "sub": "streifenfrei"
+      },
+      {
+        "icon": "business",
+        "title": "Büro-\nreinigung",
+        "sub": "regelmässig"
+      }
+    ],
+    "default_highlights": [
+      {
+        "icon": "auto_awesome",
+        "text": "Gründlich bis ins Detail"
+      },
+      {
+        "icon": "task_alt",
+        "text": "Zuverlässig und sorgfältig"
+      },
+      {
+        "icon": "schedule",
+        "text": "Mehr Zeit für Sie"
+      },
+      {
+        "icon": "location_on",
+        "text": "In der Region Bern"
+      }
+    ],
+    "banner_fallback": {
+      "headline": "Entspannt",
+      "accent": "in die Festtage!"
+    },
+    "holidays": [
+      {
+        "date": "2026-12-25",
+        "name": "Weihnachten",
+        "days_from_now": 5
+      },
+      {
+        "date": "2026-12-26",
+        "name": "Stephanstag",
+        "days_from_now": 6
+      },
+      {
+        "date": "2027-01-01",
+        "name": "Neujahr",
+        "days_from_now": 12
+      },
+      {
+        "date": "2027-01-02",
+        "name": "Berchtoldstag",
+        "days_from_now": 13
+      }
+    ],
+    "weather": {
+      "days": 7,
+      "temp_max_avg_c": 6.7,
+      "temp_min_avg_c": 1.8,
+      "precipitation_total_mm": 21.5,
+      "wet_days": 2,
+      "snow_days": 0,
+      "dominant": "regnerisch"
+    },
+    "warnings": []
+  },
+  "image_urls": {
+    "feed": "https://sripiranavany.github.io/nnclean_App/posts/2026-12-20/feed-066634e928.jpg",
+    "story": "https://sripiranavany.github.io/nnclean_App/posts/2026-12-20/story-807b04f7e8.jpg"
+  },
+  "publish": {
+    "facebook": null,
+    "instagram": null
+  }
+}

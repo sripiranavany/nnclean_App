@@ -40,6 +40,7 @@ ALLOWED_HOSTS = {"images.pexels.com"}
 PIXABAY_HOSTS = {"pixabay.com", "cdn.pixabay.com"}
 MAX_BYTES = 15 * 1024 * 1024
 PHOTO_TYPES = {".jpg", ".jpeg", ".png", ".webp"}
+ALLOWED_FORMATS = ("JPEG", "PNG", "WEBP")  # decoded content must be one of these, whatever the name
 SEASON_EN = {"Winter": "winter", "Frühling": "spring", "Sommer": "summer", "Herbst": "autumn"}
 log = logging.getLogger(__name__)
 
@@ -54,7 +55,9 @@ def _decode(data: bytes) -> Image.Image:
     if len(data) > MAX_BYTES:
         raise ValueError("image too large")
     Image.MAX_IMAGE_PIXELS = 40_000_000
-    image = Image.open(io.BytesIO(data))
+    # Only the formats photo sources deliver: Pillow then never runs its parsers for rarer formats
+    # (TIFF, BMP, PDF, ...), where most of its security bugs have been found.
+    image = Image.open(io.BytesIO(data), formats=ALLOWED_FORMATS)
     image.load()
     return image.convert("RGB")
 
@@ -67,7 +70,11 @@ def pick_local(topic_id: str, service: str, seed: int, library: Path = LIBRARY) 
             files = sorted(p for p in folder.iterdir() if p.suffix.lower() in PHOTO_TYPES)
             if files:
                 path = random.Random(seed).choice(files)
-                return Photo(_decode(path.read_bytes()), {"source": "library", "file": path.name})
+                try:
+                    return Photo(_decode(path.read_bytes()), {"source": "library", "file": path.name})
+                except (OSError, ValueError) as exc:  # wrong format, damaged or too large
+                    log.warning("library photo %s skipped: %s", path.name, type(exc).__name__)
+                    return None
     return None
 
 
@@ -202,7 +209,7 @@ def fetch_pixabay(queries: list[str] | str, seed: int, api_key: str | None = Non
 def image_prompt(scene: str, season: str) -> str:
     """Prompt from trusted calendar data only. No text in the image: Pillow sets all text."""
     return (
-        f"Photorealistic photograph: {scene}. Setting: a modern, bright Swiss home in the Bern region, "
+        f"Photorealistic photograph: {scene}. Setting: a modern, bright Swiss home, "
         f"{SEASON_EN.get(season, '')} season, natural daylight. Style: high-end interior / lifestyle "
         "photography, sharp focus, natural colours, clean and inviting, plenty of calm space. "
         "Strictly no text, letters, numbers, signs, logos, brand names or watermarks. "
