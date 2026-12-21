@@ -1,6 +1,6 @@
 {
   "id": "2026-12-21",
-  "status": "approved_pending",
+  "status": "published",
   "revision": 0,
   "created_at": "2026-12-21T05:20:33+00:00",
   "language": "de-CH",
@@ -152,7 +152,15 @@
     "story": "https://sripiranavany.github.io/nnclean_App/posts/2026-12-21/story-d6e236640a.jpg"
   },
   "publish": {
-    "facebook": null,
-    "instagram": null
+    "facebook": {
+      "id": "1597200649098429",
+      "post_id": "103098481796321_1597200672431760",
+      "at": "2026-12-21T17:04:01+00:00"
+    },
+    "instagram": {
+      "id": "17979512136189899",
+      "container_id": "18108800054527172",
+      "at": "2026-12-21T17:04:26+00:00"
+    }
   }
 }
