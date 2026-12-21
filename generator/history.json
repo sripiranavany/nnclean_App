@@ -14,5 +14,13 @@
     "content_type": "offer",
     "headline": "Räumung",
     "photo": "https://pixabay.com/photos/real-estate-interior-house-luxury-9563983/"
+  },
+  {
+    "date": "2026-12-19",
+    "service": "moving",
+    "topic_id": "umzug_checkliste",
+    "content_type": "before_after",
+    "headline": "Sorgenfrei",
+    "photo": "https://pixabay.com/photos/carton-boxes-movable-trash-recycle-2523981/"
   }
 ]

@@ -1,0 +1,164 @@
+{
+  "id": "2026-12-19",
+  "status": "approved_pending",
+  "revision": 0,
+  "created_at": "2026-12-21T20:34:53+00:00",
+  "language": "de-CH",
+  "text_source": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "banner_text": {
+    "headline": "Sorgenfrei",
+    "headline_accent": "umziehen.",
+    "ribbon": "Professioneller Umzugsservice",
+    "subline": "Mit einer guten Checkliste und frühzeitiger Planung wird Ihr Wohnungswechsel völlig entspannt.",
+    "highlights": [
+      {
+        "icon": "schedule",
+        "text": "Frühzeitige Planung"
+      },
+      {
+        "icon": "package_2",
+        "text": "Sicheres Einpacken"
+      },
+      {
+        "icon": "local_shipping",
+        "text": "Zuverlässiger Transport"
+      },
+      {
+        "icon": "home",
+        "text": "Ordnung im neuen Zuhause"
+      }
+    ]
+  },
+  "caption_body": "Ein bevorstehender Umzug bringt oft viele offene Fragen und eine grosse Menge an Arbeit mit sich. Vor der Planung herrscht meist Unruhe, wenn Kartons gestapelt sind und die Organisation schwerfällt. Das Ergebnis nach einer sorgfältigen Vorbereitung zeigt sich in einem völlig reibungslosen Ablauf. Wenn alle Aufgaben strukturiert angegangen werden, verändert sich das Gefühl von Grund auf. nnclean unterstützt Sie kompetent in der Region Bern und übernimmt für Sie das fachgerechte Einpacken, den sicheren Transport sowie das Auspacken am neuen Wohnort. Lehnen Sie sich zurück und geniessen Sie einen gut organisierten Wohnungswechsel ohne Hektik. 📦🚚",
+  "caption": "Ein bevorstehender Umzug bringt oft viele offene Fragen und eine grosse Menge an Arbeit mit sich. Vor der Planung herrscht meist Unruhe, wenn Kartons gestapelt sind und die Organisation schwerfällt. Das Ergebnis nach einer sorgfältigen Vorbereitung zeigt sich in einem völlig reibungslosen Ablauf. Wenn alle Aufgaben strukturiert angegangen werden, verändert sich das Gefühl von Grund auf. nnclean unterstützt Sie kompetent in der Region Bern und übernimmt für Sie das fachgerechte Einpacken, den sicheren Transport sowie das Auspacken am neuen Wohnort. Lehnen Sie sich zurück und geniessen Sie einen gut organisierten Wohnungswechsel ohne Hektik. 📦🚚\n\nKontakt: 076 761 79 37 | info@nnclean.ch | www.nnclean.ch\n\n#nnclean #Bern #Umzug #Umzugsunternehmen",
+  "hashtags": [
+    "#nnclean",
+    "#Bern",
+    "#Umzug",
+    "#Umzugsunternehmen"
+  ],
+  "images": {
+    "feed": "feed-0f1607f4ff.jpg",
+    "story": "story-a2a14e1d37.jpg"
+  },
+  "photo_credit": {
+    "source": "Pixabay",
+    "photographer": "Msaeedsalem",
+    "url": "https://pixabay.com/photos/carton-boxes-movable-trash-recycle-2523981/",
+    "tags": "cardboard, box, carton, shipping, packaging, parcel, delivery, mail, storage, moving, recycle, waste, stack, open, empty"
+  },
+  "ai_generated": false,
+  "content_sha256": "95ecb9d95635ca7e338883eefb3ab5facb9640dfd647395fd2530cf0f232e818",
+  "context": {
+    "date": "2026-12-19",
+    "weekday": "Samstag",
+    "season": "Winter",
+    "service_area": "Region Bern",
+    "service": "moving",
+    "service_label": "Umzug",
+    "topic_id": "umzug_checkliste",
+    "topic_title": "Checkliste für den Umzug",
+    "topic_facts": [
+      "Eine frühzeitige Planung macht den Umzug stressfrei.",
+      "nnclean übernimmt Einpacken, Transport und Auspacken."
+    ],
+    "photo_query": "moving boxes",
+    "photo_queries": [
+      "moving boxes",
+      "moving house",
+      "packing boxes"
+    ],
+    "image_scene": "a clipboard checklist on top of moving boxes in a bright living room",
+    "content_type": "before_after",
+    "content_type_label": "Vorher / Nachher",
+    "content_type_instruction": "Beschreiben Sie anschaulich den Unterschied vorher und nachher (allgemein, ohne erfundene Kundengeschichten, Namen oder Orte).",
+    "card_title": "Das Ergebnis",
+    "service_ribbon": "Ihr Umzug mit nnclean",
+    "service_icon": "local_shipping",
+    "features": [
+      {
+        "icon": "package_2",
+        "title": "Einpacken",
+        "sub": "sicher verpackt"
+      },
+      {
+        "icon": "local_shipping",
+        "title": "Transport",
+        "sub": "zuverlässig"
+      },
+      {
+        "icon": "home",
+        "title": "Auspacken",
+        "sub": "im neuen Zuhause"
+      },
+      {
+        "icon": "cleaning_services",
+        "title": "End-\nreinigung",
+        "sub": "auf Wunsch"
+      }
+    ],
+    "default_highlights": [
+      {
+        "icon": "package_2",
+        "text": "Einpacken bis Auspacken"
+      },
+      {
+        "icon": "cleaning_services",
+        "text": "Endreinigung auf Wunsch"
+      },
+      {
+        "icon": "task_alt",
+        "text": "Alles aus einer Hand"
+      },
+      {
+        "icon": "location_on",
+        "text": "In der Region Bern"
+      }
+    ],
+    "banner_fallback": {
+      "headline": "Umzug planen",
+      "accent": "stressfrei & sicher"
+    },
+    "holidays": [
+      {
+        "date": "2026-12-25",
+        "name": "Weihnachten",
+        "days_from_now": 6
+      },
+      {
+        "date": "2026-12-26",
+        "name": "Stephanstag",
+        "days_from_now": 7
+      },
+      {
+        "date": "2027-01-01",
+        "name": "Neujahr",
+        "days_from_now": 13
+      },
+      {
+        "date": "2027-01-02",
+        "name": "Berchtoldstag",
+        "days_from_now": 14
+      }
+    ],
+    "weather": {
+      "days": 7,
+      "temp_max_avg_c": 6.6,
+      "temp_min_avg_c": 1.8,
+      "precipitation_total_mm": 8.1,
+      "wet_days": 3,
+      "snow_days": 0,
+      "dominant": "regnerisch"
+    },
+    "warnings": []
+  },
+  "image_urls": {
+    "feed": "https://sripiranavany.github.io/nnclean_App/posts/2026-12-19/feed-0f1607f4ff.jpg",
+    "story": "https://sripiranavany.github.io/nnclean_App/posts/2026-12-19/story-a2a14e1d37.jpg"
+  },
+  "publish": {
+    "facebook": null,
+    "instagram": null
+  }
+}
