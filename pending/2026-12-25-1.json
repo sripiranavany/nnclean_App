@@ -1,0 +1,66 @@
+{
+  "id": "2026-12-25-1",
+  "status": "approved_pending",
+  "revision": 0,
+  "created_at": "2026-12-22T10:35:21+00:00",
+  "language": "de-CH",
+  "text_source": "fallback",
+  "model": null,
+  "banner_text": {
+    "headline": "Frohe",
+    "headline_accent": "Weihnachten",
+    "ribbon": "",
+    "subline": "Wir danken Ihnen herzlich für Ihr Vertrauen und wünschen Ihnen und Ihren Liebsten besinnliche Festtage.",
+    "highlights": []
+  },
+  "caption_body": "Frohe Weihnachten!\n\nIm Namen des ganzen nnclean-Teams danken wir Ihnen herzlich für Ihr Vertrauen und die angenehme Zusammenarbeit in diesem Jahr. Wir wünschen Ihnen und Ihren Liebsten besinnliche Festtage, schöne Stunden im Kreis der Familie und erholsame Tage.",
+  "caption": "Frohe Weihnachten!\n\nIm Namen des ganzen nnclean-Teams danken wir Ihnen herzlich für Ihr Vertrauen und die angenehme Zusammenarbeit in diesem Jahr. Wir wünschen Ihnen und Ihren Liebsten besinnliche Festtage, schöne Stunden im Kreis der Familie und erholsame Tage.\n\nKontakt: 076 761 79 37 | info@nnclean.ch | www.nnclean.ch\n\n#nnclean #Schweiz #FroheWeihnachten #Weihnachten",
+  "hashtags": [
+    "#nnclean",
+    "#Schweiz",
+    "#FroheWeihnachten",
+    "#Weihnachten"
+  ],
+  "images": {
+    "feed": "feed-9a3075daa3.jpg",
+    "story": "story-25cb8b1425.jpg"
+  },
+  "photo_credit": {
+    "source": "Pixabay",
+    "photographer": "acolonia",
+    "url": "https://pixabay.com/photos/candles-lights-pinecones-decorative-5751845/",
+    "tags": "candles, lights, pinecones, decorative, decoration, christmas, advent, candles, christmas, christmas, christmas, advent,"
+  },
+  "ai_generated": false,
+  "content_sha256": "05dd9976a07645926eca29a2ae10cbb9e80adf09a60e7bdf7ce01086f54aa5cf",
+  "context": {
+    "kind": "greeting",
+    "date": "2026-12-25",
+    "year": 2026,
+    "occasion": "weihnachten",
+    "title": "Weihnachten",
+    "season": "Winter",
+    "topic_id": "weihnachten",
+    "service": "greeting",
+    "photo_query": "christmas candles decoration",
+    "photo_queries": [
+      "christmas candles decoration",
+      "christmas tree lights cozy",
+      "christmas decoration"
+    ],
+    "image_scene": "a cozy, softly lit Christmas decoration with candles and fir branches",
+    "service_icon": "celebration"
+  },
+  "kind": "greeting",
+  "occasion": "weihnachten",
+  "publish_at": "2026-12-25T07:00:00+00:00",
+  "publish_until": "2026-12-26T22:59:00+00:00",
+  "image_urls": {
+    "feed": "https://sripiranavany.github.io/nnclean_App/posts/2026-12-25-1/feed-9a3075daa3.jpg",
+    "story": "https://sripiranavany.github.io/nnclean_App/posts/2026-12-25-1/story-25cb8b1425.jpg"
+  },
+  "publish": {
+    "facebook": null,
+    "instagram": null
+  }
+}
