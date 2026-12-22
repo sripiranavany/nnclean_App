@@ -55,4 +55,23 @@ class ModelsTest {
         assertTrue(Tokens.problem("") != null)
         assertTrue(Tokens.problem("github_pat_ab cd") != null)
     }
+
+    @Test fun greetingScheduleAndLimits() {
+        val json = """
+            {"id": "2026-12-25-1", "status": "scheduled", "kind": "greeting",
+             "publish_at": "2026-12-25T07:00:00+00:00", "publish_until": "2026-12-26T22:59:00+00:00"}
+        """.trimIndent()
+        val p = AppJson.decodeFromString(PendingPost.serializer(), json)
+        assertTrue(p.isGreeting)
+        assertEquals("Geplant", Status.label(p.status))
+        assertEquals("25.12.2026, 08:00", swissTime(p.publishAt))           // winter: UTC+1
+        assertEquals("01.08.2027, 08:00", swissTime("2027-08-01T06:00:00+00:00"))  // summer: UTC+2
+        assertNull(swissTime("not a date"))
+        assertFalse(p.canApprove)
+        assertTrue(p.canChange && p.canRegenerate)  // still editable/rejectable until posted
+        assertTrue(p.approvalSchedules(java.time.Instant.parse("2026-12-24T12:00:00Z")))
+        assertFalse(p.approvalSchedules(java.time.Instant.parse("2026-12-25T07:30:00Z")))
+        assertEquals(120, Limits().forPost(p).captionMin)
+        assertEquals(250, Limits().forPost(p.copy(kind = null)).captionMin)
+    }
 }

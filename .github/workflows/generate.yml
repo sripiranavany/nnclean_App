@@ -1,5 +1,7 @@
 # Weekly draft: context -> Gemini text -> photo -> banners -> pending/<date>.json, then deploy the
 # banners to Pages and push a notification to the approval app. Nothing is published here.
+# The same run stages holiday greetings due in the next 7 days (generator/greetings.py, ID <date>-1);
+# they are published on their day by publish.yml's schedule once the owner has approved them.
 # The weekly commit also keeps the repo active (scheduled workflows stop after 60 days without activity).
 name: generate
 
@@ -19,6 +21,11 @@ on:
         required: false
         type: boolean
         default: false
+      greetings_only:
+        description: "Only stage holiday greetings due in the next 7 days (no weekly post)"
+        required: false
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -34,7 +41,7 @@ jobs:
     permissions:
       contents: write   # commit pending/, docs/posts/ and generator/history.json
     outputs:
-      post_id: ${{ steps.gen.outputs.post_id }}
+      post_ids: ${{ steps.gen.outputs.post_ids }}
     steps:
       - name: Validate inputs
         env:
@@ -59,30 +66,40 @@ jobs:
         env:
           DATE: ${{ inputs.date }}
           FORCE: ${{ inputs.force }}
+          GREETINGS_ONLY: ${{ inputs.greetings_only }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: |
           DATE="${DATE:-$(TZ=Europe/Zurich date +%F)}"
-          args=(--date "$DATE" --stage --record)
-          [[ "$FORCE" == "true" ]] && args+=(--force)
-          python generator/generate.py "${args[@]}"
-          echo "post_id=$DATE" >> "$GITHUB_OUTPUT"
+          ids=()
+          if [[ "$GREETINGS_ONLY" != "true" ]]; then
+            args=(--date "$DATE" --stage --record)
+            [[ "$FORCE" == "true" ]] && args+=(--force)
+            python generator/generate.py "${args[@]}"
+            ids+=("$DATE")
+          fi
+          # A greeting problem must not cost the weekly post: warn and go on.
+          python generator/greetings.py --date "$DATE" --stage --ids-file "$RUNNER_TEMP/greetings.txt" \
+            || echo "::warning::greetings failed, see the log above"
+          [[ -s "$RUNNER_TEMP/greetings.txt" ]] && mapfile -t -O "${#ids[@]}" ids < "$RUNNER_TEMP/greetings.txt"
+          echo "post_ids=${ids[*]}" >> "$GITHUB_OUTPUT"
 
       - name: Commit
         env:
-          POST_ID: ${{ steps.gen.outputs.post_id }}
+          POST_IDS: ${{ steps.gen.outputs.post_ids }}
         run: |
           git config user.name "nnclean-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A -- pending docs/posts generator/history.json
           if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
-          git commit -m "Draft post ${POST_ID}"
+          git commit -m "Draft post ${POST_IDS}"
           git pull --rebase --quiet origin main
           git push origin HEAD:main
 
   pages:
     needs: generate
+    if: needs.generate.outputs.post_ids != ''
     permissions:
       contents: read
       pages: write
@@ -91,6 +108,7 @@ jobs:
 
   notify:
     needs: [generate, pages]
+    if: needs.generate.outputs.post_ids != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -109,6 +127,9 @@ jobs:
 
       - name: Push notification
         env:
-          POST_ID: ${{ needs.generate.outputs.post_id }}
+          POST_IDS: ${{ needs.generate.outputs.post_ids }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-        run: python generator/notify.py "$POST_ID"
+        run: |
+          rc=0
+          for id in $POST_IDS; do python generator/notify.py "$id" || rc=1; done
+          exit $rc

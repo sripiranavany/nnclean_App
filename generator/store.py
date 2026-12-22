@@ -8,6 +8,8 @@ Layout (relative to the repo root, configurable in config.json "storage"):
 
 Status flow:
     approved_pending      staged, waiting for the owner's approval in the app
+    scheduled             greeting approved before its publish_at; publish.py --due posts it on the day
+    expired               greeting not published before publish_until (never posted late)
     partially_published   one platform done, the other failed (a re-run only does the missing one)
     published             both done; publishing again is a no-op
     rejected              owner rejected it in the app (review.py)
@@ -30,6 +32,7 @@ from context import BASE_DIR
 REPO_ROOT = BASE_DIR.parent
 POST_ID_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(-\d{1,2})?$")
 WAITING, PARTIAL, PUBLISHED, REJECTED = "approved_pending", "partially_published", "published", "rejected"
+SCHEDULED, EXPIRED = "scheduled", "expired"
 
 
 class StoreError(ValueError):
@@ -103,6 +106,9 @@ class Store:
         os.replace(tmp, path)
         return path
 
+    def post_ids(self) -> list[str]:
+        return sorted(p.stem for p in self.pending_dir.glob("*.json") if POST_ID_RE.match(p.stem))
+
     def background_path(self, post_id: str) -> Path:
         return self.pending_dir / "backgrounds" / f"{check_post_id(post_id)}.jpg"
 
@@ -133,9 +139,10 @@ class Store:
             name = f"{kind}-{file_sha256(src)[:10]}{Path(src).suffix}"
             shutil.copyfile(src, target / name)
             names[kind] = name
+        record = {k: v for k, v in record.items() if k not in ("approved_sha256", "approved_at", "last_error")}
         post = {
             **record,
-            "status": WAITING,
+            "status": WAITING,  # every new revision needs a new approval
             "images": names,
             "image_urls": {k: self.public_url(post_id, n) for k, n in names.items()}
             if self.public_base_url else {},

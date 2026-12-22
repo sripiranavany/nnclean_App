@@ -43,6 +43,21 @@ class PhotoTest(unittest.TestCase):
             with self.assertRaises(OSError):
                 photos._decode(buf.getvalue())
 
+    def test_transparent_image_rejected(self):
+        buf = io.BytesIO()
+        Image.new("RGBA", (8, 8), (255, 0, 0, 0)).save(buf, "PNG")
+        with self.assertRaises(ValueError):
+            photos._decode(buf.getvalue())
+        buf = io.BytesIO()
+        Image.new("RGBA", (8, 8), (255, 0, 0, 255)).save(buf, "PNG")  # alpha channel, fully opaque: fine
+        self.assertEqual(photos._decode(buf.getvalue()).mode, "RGB")
+
+    def test_pixabay_png_cutouts_skipped(self):
+        hit = {"tags": "christmas, candles", "largeImageURL": "https://pixabay.com/get/x_1280.png"}
+        self.assertLess(photos.score_hit(hit, "christmas candles"), 0)
+        hit["largeImageURL"] = "https://pixabay.com/get/x_1280.jpg"
+        self.assertGreater(photos.score_hit(hit, "christmas candles"), 0)
+
     def test_library_bad_format_skipped(self):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "cleaning").mkdir()

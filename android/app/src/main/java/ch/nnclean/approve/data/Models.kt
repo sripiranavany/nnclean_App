@@ -9,18 +9,31 @@ val AppJson = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
 object Status {
     const val WAITING = "approved_pending"
+    const val SCHEDULED = "scheduled"
     const val PARTIAL = "partially_published"
     const val PUBLISHED = "published"
     const val REJECTED = "rejected"
+    const val EXPIRED = "expired"
 
     fun label(status: String?): String = when (status) {
         WAITING -> "Wartet auf Freigabe"
+        SCHEDULED -> "Geplant"
         PARTIAL -> "Teilweise veröffentlicht"
         PUBLISHED -> "Veröffentlicht"
         REJECTED -> "Abgelehnt"
+        EXPIRED -> "Abgelaufen"
         else -> status ?: "Unbekannt"
     }
 }
+
+private val SWISS = java.time.ZoneId.of("Europe/Zurich")
+private val SHOWN = java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm")
+
+/** "2026-12-25T07:00:00+00:00" -> 25.12.2026, 08:00 (Swiss time); null if missing or malformed. */
+fun swissTime(iso: String?): String? = parseInstant(iso)?.atZone(SWISS)?.format(SHOWN)
+
+fun parseInstant(iso: String?): java.time.Instant? =
+    iso?.let { runCatching { java.time.OffsetDateTime.parse(it).toInstant() }.getOrNull() }
 
 @Serializable
 data class Highlight(val icon: String = "task_alt", val text: String = "")
@@ -52,10 +65,20 @@ data class PendingPost(
     val publish: JsonObject? = null,
     @SerialName("last_error") val lastError: String? = null,
     @SerialName("created_at") val createdAt: String? = null,
+    /** "greeting" for holiday greetings (generator/greetings.py), else absent. */
+    val kind: String? = null,
+    @SerialName("publish_at") val publishAt: String? = null,
+    @SerialName("publish_until") val publishUntil: String? = null,
 ) {
     val canApprove get() = status == Status.WAITING || status == Status.PARTIAL
-    val canChange get() = status == Status.WAITING
-    val canRegenerate get() = status == Status.WAITING || status == Status.REJECTED
+    /** A scheduled greeting can still be edited or rejected until it is posted (a change needs a new approval). */
+    val canChange get() = status == Status.WAITING || status == Status.SCHEDULED
+    val canRegenerate get() = status == Status.WAITING || status == Status.SCHEDULED || status == Status.REJECTED
+    val isGreeting get() = kind == "greeting"
+
+    /** True if approving now only schedules the post (its publish time is still ahead). */
+    fun approvalSchedules(now: java.time.Instant = java.time.Instant.now()): Boolean =
+        parseInstant(publishAt)?.isAfter(now) == true
 }
 
 @Serializable
@@ -87,7 +110,13 @@ data class Limits(
     val captionMin: Int = 250,
     val captionMax: Int = 1100,
     val hashtagsMax: Int = 6,
-)
+    val greetingCaptionMin: Int = 120,
+    val greetingCaptionMax: Int = 700,
+) {
+    /** Greetings have no ribbon/highlights and their own caption length (config.json "greetings"). */
+    fun forPost(post: PendingPost) =
+        if (post.isGreeting) copy(captionMin = greetingCaptionMin, captionMax = greetingCaptionMax) else this
+}
 
 data class RepoConfig(val owner: String, val repo: String, val branch: String = "main") {
     companion object {

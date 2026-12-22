@@ -103,6 +103,26 @@ Without `FIREBASE_SERVICE_ACCOUNT` the push is skipped with a warning; the draft
    (e.g. `https://<user>.github.io/<repo>/posts`). Instagram downloads the image from there.
 7. Revoke access any time: Facebook → Settings → Business Integrations, then delete the secret.
 
+## Holiday greetings (Weihnachten, Neujahr, Ostern, 1. August)
+Configured in `config.json` → `greetings` (dates, fixed fallback texts, photo searches, publish time).
+- **Draft:** the Monday run also stages every greeting 1–7 days ahead as `pending/<date>-1.json`
+  (`greetings.py`; Gemini writes a warm greeting, no offer; the same validator applies).
+  To make one now: Actions → generate → Run workflow with **greetings_only** ticked.
+- **Banner:** its own layout: the photo over the whole banner, centred greeting, "Ihr nnclean-Team",
+  footer "Herzlichen Dank für Ihr Vertrauen!". Own photos: `assets/photos/<occasion id>/`.
+- **Approve before the day** → status `scheduled` (the hash the owner approved is recorded).
+  `publish.yml`'s schedule (greeting days only) runs `publish.py --due` and posts it at 08:00 Swiss
+  time after re-checking the content against that approval. Edit / Regenerate / Reject still work
+  until then; any change needs a new approval.
+- **Approve on the day after 08:00** → published at once. After the next day (`late_days`) it is
+  never posted (status `expired`), so a Christmas greeting can't go out in January.
+```
+python greetings.py --list                                  # next date of each greeting
+python greetings.py --date 2026-12-22 --offline             # preview due greetings in out/
+```
+New occasion: add it to `greetings.occasions`, and its day to the cron in `publish.yml`
+(`tests/test_greetings.py` fails until the schedule covers it).
+
 ## Files
 | File | Purpose |
 |---|---|
@@ -116,6 +136,7 @@ Without `FIREBASE_SERVICE_ACCOUNT` the push is skipped with a warning; the draft
 | `photos.py` | photo library, Pexels, Pixabay (tag-scored), optional Gemini image |
 | `store.py` | pending posts (`pending/`), Pages images (`docs/posts/`), content hash, status flow |
 | `publish.py` | verified, idempotent Facebook + Instagram publishing (Graph API) |
+| `greetings.py` | holiday greetings: dates (Easter calculated), greeting text, staging, publish window |
 | `review.py` | reject / edit / regenerate a staged post (run by `review.yml` from the app) |
 | `notify.py` | FCM push "new draft" (topic message, post ID only) |
 | `meta_setup.py` | one-time lookup of Page ID, Instagram ID and Page token |

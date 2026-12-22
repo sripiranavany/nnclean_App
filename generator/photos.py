@@ -59,6 +59,10 @@ def _decode(data: bytes) -> Image.Image:
     # (TIFF, BMP, PDF, ...), where most of its security bugs have been found.
     image = Image.open(io.BytesIO(data), formats=ALLOWED_FORMATS)
     image.load()
+    if image.mode in ("RGBA", "LA", "PA") or "transparency" in image.info:
+        alpha = image.convert("RGBA").getchannel("A")
+        if alpha.getextrema()[0] < 250:  # transparent areas: a cut-out, its hidden colours show as stripes
+            raise ValueError("image has a transparent background")
     return image.convert("RGB")
 
 
@@ -136,6 +140,8 @@ def score_hit(hit: dict, query: str) -> float:
     tags = _tags(hit)
     if tags & BAD_TAGS:
         return -1
+    if urlparse(str(hit.get("largeImageURL", ""))).path.lower().endswith(".png"):
+        return -1  # Pixabay serves cut-outs with a transparent background as PNG: no use as a background
     q = set(query.lower().split())
     return 3 * len(tags & q) + len(tags & GOOD_TAGS) + min(hit.get("likes", 0), 500) / 500
 

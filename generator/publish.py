@@ -2,6 +2,7 @@
 
     python publish.py 2027-03-15 --approved-hash <sha256 shown in the app>
     python publish.py 2027-03-15 --approved-hash <sha256> --dry-run    # all checks, no posting
+    python publish.py --due                                             # post scheduled greetings now due
 
 Security (see CLAUDE.md):
 - Input is ONLY the post ID (+ the hash the owner approved). Caption and images are loaded
@@ -10,6 +11,10 @@ Security (see CLAUDE.md):
   the approved hash, so only exactly what the owner saw can be published.
 - Idempotent: each platform's result is saved right after it succeeds; a re-run skips
   platforms that are done, and a published post is never posted again.
+- Greetings (publish_at/publish_until in the post): approving before publish_at only verifies
+  and records the approval (status "scheduled", approved_sha256); `--due` (publish.yml cron)
+  re-verifies the content against that approval and posts it on the day. After publish_until
+  nothing is posted (status "expired"), so a Christmas greeting never goes out in January.
 - Tokens come from the environment (GitHub Secrets) and are sent in the Authorization header
   or POST body, never in URLs, and are never printed.
 
@@ -33,7 +38,7 @@ from dataclasses import dataclass
 import requests
 
 from context import load_config
-from store import PARTIAL, PUBLISHED, WAITING, Store, StoreError, content_hash
+from store import EXPIRED, PARTIAL, PUBLISHED, SCHEDULED, WAITING, Store, StoreError, content_hash
 
 GRAPH = "https://graph.facebook.com/{version}"
 HASH_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -120,8 +125,9 @@ def verify_post(store: Store, post: dict, approved_hash: str, config: dict) -> d
     """All content checks before anything is sent. Returns the image paths."""
     if not HASH_RE.match(approved_hash or ""):
         raise PublishError("approved hash must be 64 lowercase hex characters")
-    if post.get("status") not in (WAITING, PARTIAL):
-        raise PublishError(f"post status is {post.get('status')!r}, expected {WAITING!r} or {PARTIAL!r}")
+    if post.get("status") not in (WAITING, PARTIAL, SCHEDULED):
+        raise PublishError(f"post status is {post.get('status')!r}, expected {WAITING!r}, {SCHEDULED!r} "
+                           f"or {PARTIAL!r}")
     images = store.image_paths(post)
     for kind in ("feed", "story"):
         if kind not in images or not images[kind].exists():
@@ -195,14 +201,39 @@ def publish_instagram(graph: Graph, creds: MetaCredentials, post: dict, image_ur
 
 # --------------------------------------------------------------------------- main flow
 
+def _utc(value: str) -> dt.datetime:
+    when = dt.datetime.fromisoformat(value)
+    return when if when.tzinfo else when.replace(tzinfo=dt.timezone.utc)
+
+
+def _now() -> dt.datetime:
+    return dt.datetime.now(dt.timezone.utc)
+
+
 def run(post_id: str, approved_hash: str, config: dict, store: Store, platforms: list[str],
         dry_run: bool = False, graph: Graph | None = None, creds: MetaCredentials | None = None,
-        sleep=time.sleep, http=None) -> dict:
+        sleep=time.sleep, http=None, now: dt.datetime | None = None) -> dict:
+    now = now or _now()
     post = store.load(post_id)
     if post.get("status") == PUBLISHED:
         log.info("post %s already published; nothing to do", post_id)
         return post
+    if post.get("status") == EXPIRED:
+        raise PublishError(f"post {post_id} expired on {post.get('publish_until')}; not publishing")
     images = verify_post(store, post, approved_hash, config)
+    if post.get("publish_until") and now > _utc(post["publish_until"]):
+        if not dry_run:
+            post["status"] = EXPIRED
+            store.save(post)
+        raise PublishError(f"post {post_id} was due by {post['publish_until']}; too late, marked expired")
+    if post.get("publish_at") and now < _utc(post["publish_at"]) and post.get("status") in (WAITING, SCHEDULED):
+        # Approved early: record the approval; publish.py --due posts it at publish_at.
+        if not dry_run:
+            post.update(status=SCHEDULED, approved_sha256=approved_hash,
+                        approved_at=now.isoformat(timespec="seconds"))
+            store.save(post)
+        log.info("post %s approved; scheduled for %s", post_id, post["publish_at"])
+        return post
     todo = [p for p in platforms if not (post.get("publish") or {}).get(p)]
     log.info("post %s verified (sha256 %s); to publish: %s", post_id, approved_hash[:12], todo or "nothing")
     meta = config["meta"]
@@ -244,10 +275,33 @@ def run(post_id: str, approved_hash: str, config: dict, store: Store, platforms:
     return post
 
 
+def run_due(config: dict, store: Store, platforms: list[str], now: dt.datetime | None = None, **kwargs) -> list[str]:
+    """Publish every scheduled post whose publish_at has come. The approval recorded when the owner
+    approved (approved_sha256) must still match the content. Returns the IDs posted; raises if one failed."""
+    now = now or _now()
+    done, errors = [], []
+    for post_id in store.post_ids():
+        post = store.load(post_id)
+        if post.get("status") != SCHEDULED or now < _utc(post["publish_at"]):
+            continue
+        try:
+            run(post_id, post.get("approved_sha256", ""), config, store, platforms, now=now, **kwargs)
+            done.append(post_id)
+        except (PublishError, StoreError) as exc:
+            log.error("%s: %s", post_id, exc)
+            errors.append(post_id)
+    if not done and not errors:
+        log.info("no scheduled post due")
+    if errors:
+        raise PublishError("failed: " + ", ".join(errors))
+    return done
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Publish an approved post to Facebook and Instagram.")
-    parser.add_argument("post_id")
-    parser.add_argument("--approved-hash", required=True, help="SHA-256 shown on the approval screen")
+    parser.add_argument("post_id", nargs="?")
+    parser.add_argument("--approved-hash", help="SHA-256 shown on the approval screen")
+    parser.add_argument("--due", action="store_true", help="publish scheduled posts that are due now")
     parser.add_argument("--platforms", default=None, help="comma list, default from config")
     parser.add_argument("--dry-run", action="store_true", help="run all checks, post nothing")
     args = parser.parse_args(argv)
@@ -256,8 +310,13 @@ def main(argv: list[str] | None = None) -> int:
 
     config = load_config()
     platforms = args.platforms.split(",") if args.platforms else list(config["meta"]["platforms"])
+    if args.due == bool(args.post_id) or (args.post_id and not args.approved_hash):
+        parser.error("give either --due, or a post ID with --approved-hash")
     try:
-        run(args.post_id, args.approved_hash.strip().lower(), config, Store(config), platforms, args.dry_run)
+        if args.due:
+            run_due(config, Store(config), platforms, dry_run=args.dry_run)
+        else:
+            run(args.post_id, args.approved_hash.strip().lower(), config, Store(config), platforms, args.dry_run)
     except (PublishError, StoreError) as exc:
         log.error("%s", exc)
         return 1

@@ -172,6 +172,10 @@ class GitHubClient(
                 captionMin = n("caption_min_chars", d.captionMin),
                 captionMax = n("caption_max_chars", d.captionMax),
                 hashtagsMax = n("hashtags_max", d.hashtagsMax),
+                greetingCaptionMin = config["greetings"]?.jsonObject?.get("caption_min_chars")?.jsonPrimitive?.intOrNull
+                    ?: d.greetingCaptionMin,
+                greetingCaptionMax = config["greetings"]?.jsonObject?.get("caption_max_chars")?.jsonPrimitive?.intOrNull
+                    ?: d.greetingCaptionMax,
             )
         }
     }

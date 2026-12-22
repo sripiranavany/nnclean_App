@@ -318,5 +318,106 @@
     "title": "Neuer Beitrag zur Freigabe",
     "body": "Der Beitrag vom {date} wartet auf Ihre Freigabe.",
     "ttl_s": 604800
+  },
+  "greetings": {
+    "_note": "Greeting posts on fixed days. The weekly run stages greetings whose date is 1-7 days ahead (post ID <date>-1). Approving before publish_time schedules the post; publish.yml's cron posts it on the day. If you add an occasion, also add its date to the schedule in .github/workflows/publish.yml (tests/test_greetings.py checks this).",
+    "enabled": true,
+    "lead_days": 7,
+    "publish_time": "08:00",
+    "timezone": "Europe/Zurich",
+    "late_days": 1,
+    "caption_min_chars": 120,
+    "caption_max_chars": 700,
+    "signature": "Ihr nnclean-Team",
+    "footer_copy": {
+      "contact_title": "Herzlichen Dank",
+      "contact_sub": "für Ihr Vertrauen!"
+    },
+    "occasions": [
+      {
+        "id": "weihnachten",
+        "date": "12-25",
+        "title": "Weihnachten",
+        "season": "Winter",
+        "headline": "Frohe",
+        "accent": "Weihnachten",
+        "subline": "Wir danken Ihnen herzlich für Ihr Vertrauen und wünschen Ihnen und Ihren Liebsten besinnliche Festtage.",
+        "caption": "Frohe Weihnachten!\n\nIm Namen des ganzen nnclean-Teams danken wir Ihnen herzlich für Ihr Vertrauen und die angenehme Zusammenarbeit in diesem Jahr. Wir wünschen Ihnen und Ihren Liebsten besinnliche Festtage, schöne Stunden im Kreis der Familie und erholsame Tage.",
+        "hint": "Weihnachtsgruss: Dank an Kundinnen und Kunden für das Vertrauen im zu Ende gehenden Jahr, besinnliche Festtage wünschen.",
+        "hashtags": [
+          "#FroheWeihnachten",
+          "#Weihnachten"
+        ],
+        "photo_queries": [
+          "christmas candles decoration",
+          "christmas tree lights cozy",
+          "christmas decoration"
+        ],
+        "image_scene": "a cozy, softly lit Christmas decoration with candles and fir branches"
+      },
+      {
+        "id": "neujahr",
+        "date": "01-01",
+        "title": "Neujahr",
+        "season": "Winter",
+        "headline": "Ein gutes",
+        "accent": "neues Jahr {year}!",
+        "subline": "Wir wünschen Ihnen Gesundheit, Glück und Erfolg und freuen uns auf ein weiteres Jahr mit Ihnen.",
+        "caption": "Ein gutes neues Jahr {year}!\n\nWir wünschen Ihnen einen glücklichen Start ins neue Jahr, viel Gesundheit, Freude und Erfolg. Herzlichen Dank für Ihr Vertrauen im vergangenen Jahr. Wir freuen uns darauf, Sie auch im neuen Jahr zuverlässig zu unterstützen.",
+        "hint": "Neujahrsgruss für das Jahr {year}: Glück und Gesundheit wünschen, Dank für das vergangene Jahr, Vorfreude auf die Zusammenarbeit.",
+        "hashtags": [
+          "#Neujahr",
+          "#GutesNeuesJahr"
+        ],
+        "photo_queries": [
+          "new year fireworks",
+          "new year celebration sparkler",
+          "fireworks night sky"
+        ],
+        "image_scene": "festive New Year fireworks over a calm Swiss lake at night"
+      },
+      {
+        "id": "ostern",
+        "date": "easter",
+        "title": "Ostern",
+        "season": "Frühling",
+        "headline": "Frohe",
+        "accent": "Ostern",
+        "subline": "Wir wünschen Ihnen und Ihrer Familie schöne und erholsame Ostertage im Frühling.",
+        "caption": "Frohe Ostern!\n\nDas ganze nnclean-Team wünscht Ihnen und Ihrer Familie schöne, sonnige und erholsame Ostertage. Geniessen Sie die freien Tage und den Frühling. Herzlichen Dank für Ihr Vertrauen.",
+        "hint": "Ostergruss: erholsame Ostertage und einen schönen Frühling wünschen.",
+        "hashtags": [
+          "#FroheOstern",
+          "#Ostern"
+        ],
+        "photo_queries": [
+          "easter eggs spring flowers",
+          "easter decoration tulips",
+          "easter eggs"
+        ],
+        "image_scene": "colourful Easter eggs with spring tulips on a bright wooden table"
+      },
+      {
+        "id": "nationalfeiertag",
+        "date": "08-01",
+        "title": "Schweizer Nationalfeiertag",
+        "season": "Sommer",
+        "headline": "Alles Gute",
+        "accent": "zum 1. August!",
+        "subline": "Wir wünschen Ihnen einen schönen Nationalfeiertag und einen fröhlichen Abend.",
+        "caption": "Alles Gute zum 1. August!\n\nDas nnclean-Team wünscht Ihnen einen schönen Schweizer Nationalfeiertag, fröhliche Stunden mit Familie und Freunden und einen stimmungsvollen Abend. Herzlichen Dank für Ihr Vertrauen.",
+        "hint": "Gruss zum Schweizer Nationalfeiertag am 1. August: einen schönen Feiertag wünschen.",
+        "hashtags": [
+          "#1August",
+          "#Nationalfeiertag"
+        ],
+        "photo_queries": [
+          "swiss flag mountains",
+          "switzerland flag",
+          "swiss flag"
+        ],
+        "image_scene": "a Swiss flag waving in front of green Alpine meadows and mountains in summer"
+      }
+    ]
   }
 }

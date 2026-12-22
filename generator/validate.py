@@ -53,8 +53,15 @@ def _words(text: str) -> list[str]:
     return re.findall(r"[a-zäöüéèàA-ZÄÖÜÉÈÀ]+", text.lower())
 
 
-def validate_post(raw: dict, config: dict) -> ValidationResult:
-    lim = config["limits"]
+def validate_post(raw: dict, config: dict, kind: str = "weekly") -> ValidationResult:
+    """kind "greeting": a holiday greeting has no ribbon and no highlights, and its own caption length."""
+    greeting = kind == "greeting"
+    lim = dict(config["limits"])
+    if greeting:
+        gcfg = config.get("greetings", {})
+        lim.update(highlights_min=0, highlights_max=0,
+                   caption_min_chars=gcfg.get("caption_min_chars", 120),
+                   caption_max_chars=gcfg.get("caption_max_chars", 700))
     errors: list[str] = []
     if not isinstance(raw, dict):
         return ValidationResult({}, ["Antwort ist kein JSON-Objekt."])
@@ -65,7 +72,11 @@ def validate_post(raw: dict, config: dict) -> ValidationResult:
         "ribbon": (1, lim["ribbon_max_chars"]),
         "subline": (lim["subline_min_chars"], lim["subline_max_chars"]),
     }
+    if greeting:
+        del banner_fields["ribbon"]
     post = {k: _normalise(raw.get(k, "")).replace("\n", " ") for k in banner_fields}
+    if greeting:
+        post["ribbon"] = ""
     post["caption"] = _normalise(raw.get("caption", ""))
     tags_in = raw.get("hashtags") or []
     if not isinstance(tags_in, list):

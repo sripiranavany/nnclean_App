@@ -611,16 +611,100 @@ def render_story(post: dict, info: dict, brand: dict, config: dict, photo) -> Im
     return c.img.convert("RGB")
 
 
+# --------------------------------------------------------------------------- greeting layout
+
+def _full_photo(c: Canvas, photo: Image.Image | None, centering=(0.5, 0.42)) -> None:
+    """Photo over the whole banner; without one, a brand gradient with the sparkle graphic."""
+    if photo is not None:
+        bg = ImageOps.fit(photo.convert("RGB"), (c.w, c.h), Image.Resampling.LANCZOS, centering=centering)
+        bg = ImageEnhance.Color(bg).enhance(1.06)
+        c.paste(bg.convert("RGBA"), (0, 0))
+    else:
+        c.paste(gradient((c.w, c.h), c.col("primary"), c.col("navy"), angle=90), (0, 0))
+        c.paste(sparkle_panel(c, (c.w, c.h), (c.w * 0.72, c.h * 0.22)), (0, 0))
+
+
+def _shade(c: Canvas, y0: float, y1: float, alpha: int) -> None:
+    """Navy veil fading in from y0 to y1 and solid below, so white text stays readable on any photo."""
+    y0, y1 = int(y0), int(y1)
+    ramp = Image.linear_gradient("L").resize((c.w, max(1, y1 - y0)))
+    veil = Image.new("RGBA", (c.w, c.h - y0), c.col("navy"))
+    a = Image.new("L", veil.size, alpha)
+    a.paste(ramp.point(lambda v: v * alpha // 255), (0, 0))
+    veil.putalpha(a)
+    c.paste(veil, (0, y0))
+
+
+def draw_greeting_text(c: Canvas, x, y, width, post: dict, signature: str, s: float) -> float:
+    """Centred greeting: bold first words, large script continuation, divider, wish, signature."""
+    white = c.col("text_light")
+    hf, hl = c.fit(post["headline"].upper(), "heavy", width, 2, 78 * s, 34)
+    y = c.lines(x, y, hl, hf, white, hf.size * 1.06, align="center", width=width)
+    af, al = c.fit(post["headline_accent"], "script", width, 2, 150 * s, 50)
+    line_h = af.size * 0.98
+    base = y + cap_height(af) * 0.95
+    for i, line in enumerate(al):
+        c.text((x + width / 2, base + i * line_h), line, af, (white, c.col("tint")), anchor="ms")
+    y = base + (len(al) - 1) * line_h + af.size * 0.34
+    cx = x + width / 2
+    c.rounded((cx - 150 * s, y, cx - 26 * s, y + 3), 1.5, c.col("accent"))
+    c.rounded((cx + 26 * s, y, cx + 150 * s, y + 3), 1.5, c.col("accent"))
+    c.circle(cx, y + 1.5, 7 * s, c.col("accent"))
+    bf, bl = c.fit(post["subline"], "body", width * 0.9, 4, 30 * s, 20, step=1)
+    y = c.lines(x + width * 0.05, y + 34 * s, bl, bf, c.col("text_light", 240), bf.size * 1.45,
+                align="center", width=width * 0.9)
+    if signature:
+        sf = c.font("script", 48 * s)
+        y += 30 * s + cap_height(sf)
+        c.text((cx, y), signature, sf, c.col("text_light"), anchor="ms")
+        y += sf.size * 0.3
+    return y
+
+
+def _greeting(c: Canvas, post: dict, config: dict, photo, *, logo_xy, logo_w, text_top, footer: tuple,
+              shade_from: float, scales=SCALES) -> Image.Image:
+    gcfg = config.get("greetings", {})
+    copy = {**config["banner_copy"], **gcfg.get("footer_copy", {})}
+    footer_top, footer_cy, fs = footer
+    _full_photo(c, photo)
+    _shade(c, shade_from, text_top + 40, 215)
+    draw_logo(c, *logo_xy, logo_w, on_photo=True)
+    x, width, limit = 70, c.w - 140, footer_top - 46
+
+    def stack(t: Canvas, s: float, top: float = text_top) -> float:
+        return draw_greeting_text(t, x, top, width, post, gcfg.get("signature", ""), s)
+
+    base = c
+    _, s, end = _try_scales(base, stack, limit, scales)
+    top = text_top + (limit - end)  # sit just above the footer, so the photo shows as much as possible
+    c, _, _ = _try_scales(base, lambda t, _s: stack(t, s, top), limit + 1, (s,))
+    draw_footer(c, footer_top, c.h, footer_cy, config["business"], copy, s=fs)
+    return c.img.convert("RGB")
+
+
+def render_greeting_feed(post: dict, info: dict, brand: dict, config: dict, photo) -> Image.Image:
+    return _greeting(Canvas(FORMATS["feed"], brand), post, config, photo, logo_xy=(46, 34), logo_w=250,
+                     text_top=560, footer=(1188, 1268, 1.0), shade_from=420)
+
+
+def render_greeting_story(post: dict, info: dict, brand: dict, config: dict, photo) -> Image.Image:
+    # Top ~200 px stay clear of text: WhatsApp shows the sender's name there.
+    return _greeting(Canvas(FORMATS["story"], brand), post, config, photo, logo_xy=(80, 200), logo_w=250,
+                     text_top=900, footer=(1690, 1786, 1.05), shade_from=720, scales=(1.15, 1.08) + SCALES)
+
+
 RENDERERS = {"feed": render_feed, "story": render_story}
+GREETING_RENDERERS = {"feed": render_greeting_feed, "story": render_greeting_story}
 
 
 def render(post: dict, info: dict, brand: dict, config: dict, fmt: str = "feed",
            photo: Image.Image | None = None) -> Image.Image:
     """post: validated text (headline, headline_accent, ribbon, subline, highlights).
     info: context dict (season, service_icon, features, card_title)."""
-    if fmt not in RENDERERS:
+    renderers = GREETING_RENDERERS if info.get("kind") == "greeting" else RENDERERS
+    if fmt not in renderers:
         raise BannerError(f"unknown format {fmt!r}")
-    return RENDERERS[fmt](post, info, brand, config, photo)
+    return renderers[fmt](post, info, brand, config, photo)
 
 
 def render_all(post: dict, info: dict, brand: dict, config: dict, out_dir: Path,

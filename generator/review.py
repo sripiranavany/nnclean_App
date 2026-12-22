@@ -25,9 +25,10 @@ from pathlib import Path
 
 from PIL import Image
 
+import greetings
 from context import PostContext, load_config
 from generate import BANNER_KEYS, pick_background, render_post, write_text
-from store import REJECTED, WAITING, Store, StoreError, check_post_id, content_hash
+from store import REJECTED, SCHEDULED, WAITING, Store, StoreError, check_post_id, content_hash
 from validate import validate_post
 
 log = logging.getLogger("review")
@@ -41,7 +42,8 @@ class ReviewError(ValueError):
 
 def _load_waiting(store: Store, post_id: str, expected_hash: str, allow_rejected: bool = False) -> dict:
     post = store.load(check_post_id(post_id))
-    allowed = {WAITING, REJECTED} if allow_rejected else {WAITING}
+    # A scheduled greeting can still be changed or rejected until it is posted; a change needs a new approval.
+    allowed = {WAITING, SCHEDULED, REJECTED} if allow_rejected else {WAITING, SCHEDULED}
     if post.get("status") not in allowed:
         raise ReviewError(f"post {post_id} is {post.get('status')}; only a post waiting for approval can change")
     if post.get("content_sha256") != expected_hash:
@@ -78,6 +80,9 @@ def _restage(store: Store, config: dict, post: dict, text: dict, photo_img, cred
         record, images = render_post(text, post["context"], config, out, photo_img, source=source, model=model,
                                      credit=credit, revision=int(post.get("revision", 0)) + 1)
         record["id"] = post["id"]
+        for key in ("kind", "occasion", "publish_at", "publish_until"):  # greeting fields
+            if key in post:
+                record[key] = post[key]
         bg = out / "background.jpg"
         return store.stage(record, images, force=True, background=bg if bg.exists() else None)
 
@@ -100,7 +105,7 @@ def reject(store: Store, post_id: str, expected_hash: str) -> dict:
 def edit(store: Store, config: dict, post_id: str, expected_hash: str, edits: dict) -> dict:
     post = _load_waiting(store, post_id, expected_hash)
     text = {**_current_text(post), **edits}
-    result = validate_post(text, config)
+    result = validate_post(text, config, kind=post.get("kind", "weekly"))
     if not result.ok:
         raise ReviewError("edit rejected: " + "; ".join(result.errors))
     return _restage(store, config, post, result.post, _stored_background(store, post_id), post.get("photo_credit"),
@@ -110,16 +115,20 @@ def edit(store: Store, config: dict, post_id: str, expected_hash: str, edits: di
 def regenerate(store: Store, config: dict, post_id: str, expected_hash: str, what: str = "both",
                offline: bool = False) -> dict:
     post = _load_waiting(store, post_id, expected_hash, allow_rejected=True)
-    ctx = PostContext(**post["context"])
+    greeting = post.get("kind") == "greeting"
+    ctx_dict = post["context"]
     if what in ("both", "text"):
-        text, source, model = write_text(ctx, config, offline)
+        if greeting:
+            text, source, model = greetings.write_text(ctx_dict, config, offline)
+        else:
+            text, source, model = write_text(PostContext(**ctx_dict), config, offline)
     else:
         text, source, model = _current_text(post), post.get("text_source", "fallback"), post.get("model")
     if what in ("both", "photo"):
         credit = post.get("photo_credit") or {}
         used = {credit.get("url") or credit.get("file")} - {None}
-        seed = ctx.date.replace("-", "")
-        photo_img, credit = pick_background(ctx.to_dict(), config, int(seed) + int(post.get("revision", 0)) + 1,
+        seed = ctx_dict["date"].replace("-", "")
+        photo_img, credit = pick_background(ctx_dict, config, int(seed) + int(post.get("revision", 0)) + 1,
                                             offline, used)
     else:
         photo_img, credit = _stored_background(store, post_id), post.get("photo_credit")

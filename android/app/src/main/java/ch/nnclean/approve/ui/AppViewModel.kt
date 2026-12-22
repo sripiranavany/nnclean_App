@@ -15,6 +15,7 @@ import ch.nnclean.approve.data.PendingPost
 import ch.nnclean.approve.data.RepoConfig
 import ch.nnclean.approve.data.Tokens
 import ch.nnclean.approve.data.WorkflowRun
+import ch.nnclean.approve.data.swissTime
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -281,8 +282,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             _state.update { it.copy(error = "Dieser Beitrag kann nicht freigegeben werden (Inhalt nicht bestätigt).") }
             return
         }
-        dispatch(GitHubClient.PUBLISH, mapOf("post_id" to d.post.id, "content_sha256" to d.localHash),
-            "Freigegeben. Der Beitrag wird in 1–3 Minuten auf Facebook und Instagram veröffentlicht.")
+        val done = if (d.post.approvalSchedules())
+            "Freigegeben. Der Beitrag wird am ${swissTime(d.post.publishAt)} automatisch auf Facebook und Instagram veröffentlicht."
+        else "Freigegeben. Der Beitrag wird in 1–3 Minuten auf Facebook und Instagram veröffentlicht."
+        dispatch(GitHubClient.PUBLISH, mapOf("post_id" to d.post.id, "content_sha256" to d.localHash), done)
     }
 
     fun reject() = review("reject", null, "Abgelehnt.")

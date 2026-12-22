@@ -70,6 +70,7 @@ import ch.nnclean.approve.data.Limits
 import ch.nnclean.approve.data.PendingPost
 import ch.nnclean.approve.data.Status
 import ch.nnclean.approve.data.WorkflowRun
+import ch.nnclean.approve.data.swissTime
 import ch.nnclean.approve.share.WhatsAppShare
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -215,6 +216,9 @@ private fun PostCard(p: PendingPost, onClick: () -> Unit) {
             }
             Spacer(Modifier.height(4.dp))
             Text("${p.bannerText.headline} ${p.bannerText.headlineAccent}".trim(), style = MaterialTheme.typography.bodyLarge)
+            if (p.isGreeting) swissTime(p.publishAt)?.let {
+                Text("Grussbeitrag · erscheint am $it", style = MaterialTheme.typography.bodySmall)
+            }
             p.lastError?.let { Text("Fehler: $it", color = Warn, style = MaterialTheme.typography.bodySmall) }
         }
     }
@@ -224,6 +228,7 @@ private fun PostCard(p: PendingPost, onClick: () -> Unit) {
 private fun StatusChip(status: String) {
     val color = when (status) {
         Status.WAITING -> BrandPrimary
+        Status.SCHEDULED -> Color(0xFF6A4FB3)
         Status.PUBLISHED -> Ok
         Status.PARTIAL, Status.REJECTED -> Warn
         else -> Color.Gray
@@ -280,6 +285,7 @@ private fun DetailScreen(s: UiState, vm: AppViewModel) {
         Card { SelectionContainer { Text(p.caption, modifier = Modifier.padding(12.dp)) } }
 
         HashBox(d)
+        GreetingInfo(p)
         p.lastError?.let { Text("Letzter Fehler: $it", color = Warn) }
         if (p.aiGenerated) Text("Hinweis: Hintergrundbild ist KI-generiert (wird auf Instagram so markiert).",
             style = MaterialTheme.typography.bodySmall)
@@ -290,8 +296,11 @@ private fun DetailScreen(s: UiState, vm: AppViewModel) {
         if (p.canApprove) {
             Button(onClick = { confirm = "approve" }, enabled = enabled, modifier = Modifier.fillMaxWidth().height(52.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Ok)) {
-                Text(if (p.status == Status.PARTIAL) "Fehlende Plattform erneut veröffentlichen" else "✓ Freigeben und veröffentlichen",
-                    fontWeight = FontWeight.Bold)
+                Text(when {
+                    p.status == Status.PARTIAL -> "Fehlende Plattform erneut veröffentlichen"
+                    p.approvalSchedules() -> "✓ Freigeben (erscheint am ${swissTime(p.publishAt)})"
+                    else -> "✓ Freigeben und veröffentlichen"
+                }, fontWeight = FontWeight.Bold)
             }
         }
         if (p.canChange) {
@@ -313,7 +322,11 @@ private fun DetailScreen(s: UiState, vm: AppViewModel) {
     }
 
     when (confirm) {
-        "approve" -> Confirm("Jetzt veröffentlichen?",
+        "approve" -> if (p.approvalSchedules()) Confirm("Beitrag freigeben?",
+            "Der Beitrag wird am ${swissTime(p.publishAt)} automatisch auf Facebook und Instagram veröffentlicht. " +
+                "Bis dahin können Sie ihn noch bearbeiten oder ablehnen.\n\nPrüfcode: ${ContentHash.short(d.localHash)}",
+            "Freigeben", onYes = { confirm = null; vm.approve() }, onNo = { confirm = null })
+        else Confirm("Jetzt veröffentlichen?",
             "Der Beitrag wird auf Facebook und Instagram veröffentlicht.\n\nPrüfcode: ${ContentHash.short(d.localHash)}",
             "Veröffentlichen", onYes = { confirm = null; vm.approve() }, onNo = { confirm = null })
         "reject" -> Confirm("Beitrag ablehnen?", "Er wird nicht veröffentlicht. Sie können danach einen neuen Entwurf erstellen lassen.",
@@ -327,14 +340,35 @@ private fun DetailScreen(s: UiState, vm: AppViewModel) {
     }
 }
 
+/** Publication time of a holiday greeting, and what approving does. */
+@Composable
+private fun GreetingInfo(p: PendingPost) {
+    if (!p.isGreeting) return
+    val at = swissTime(p.publishAt) ?: return
+    val text = when (p.status) {
+        Status.WAITING -> if (p.approvalSchedules()) "Grussbeitrag: erscheint nach Ihrer Freigabe am $at."
+            else "Grussbeitrag: der geplante Zeitpunkt ($at) ist vorbei. Freigeben veröffentlicht ihn sofort " +
+                "(bis ${swissTime(p.publishUntil) ?: "zum Folgetag"})."
+        Status.SCHEDULED -> "Freigegeben. Erscheint automatisch am $at. Bis dahin können Sie ihn noch bearbeiten oder ablehnen."
+        Status.EXPIRED -> "Nicht rechtzeitig freigegeben, daher nicht veröffentlicht."
+        else -> return
+    }
+    Text(text, style = MaterialTheme.typography.bodyMedium)
+}
+
 /** Step 6: WhatsApp Status. Only for approved posts and only the verified story banner. */
 @Composable
 private fun WhatsAppSection(d: LoadedPost, shared: Boolean, vm: AppViewModel) {
     val p = d.post
     val story = d.images["story"]
-    if (story == null || p.status == Status.REJECTED) return
+    if (story == null || p.status == Status.REJECTED || p.status == Status.EXPIRED) return
     if (p.status == Status.WAITING) {
         Text("WhatsApp Status: nach der Freigabe hier teilen.", style = MaterialTheme.typography.bodySmall)
+        return
+    }
+    if (p.status == Status.SCHEDULED) {
+        Text("WhatsApp Status: am ${swissTime(p.publishAt)} nach der Veröffentlichung hier teilen.",
+            style = MaterialTheme.typography.bodySmall)
         return
     }
     val context = LocalContext.current
@@ -375,7 +409,8 @@ private fun HashBox(d: LoadedPost) {
 // --- Edit ------------------------------------------------------------------------------------------
 
 @Composable
-private fun EditScreen(post: PendingPost, limits: Limits, busy: Boolean, vm: AppViewModel) {
+private fun EditScreen(post: PendingPost, allLimits: Limits, busy: Boolean, vm: AppViewModel) {
+    val limits = allLimits.forPost(post)
     val initial = remember(post.id, post.revision) { EditDraft.of(post) }
     var headline by rememberSaveable { mutableStateOf(initial.headline) }
     var accent by rememberSaveable { mutableStateOf(initial.headlineAccent) }
@@ -390,7 +425,7 @@ private fun EditScreen(post: PendingPost, limits: Limits, busy: Boolean, vm: App
         Text("Banner", style = MaterialTheme.typography.titleSmall)
         Field("Titel", headline, { headline = it }, 1, limits.headline)
         Field("Titel Zusatz (Schreibschrift)", accent, { accent = it }, 1, limits.accent)
-        Field("Band", ribbon, { ribbon = it }, 1, limits.ribbon)
+        if (initial.ribbon.isNotEmpty()) Field("Band", ribbon, { ribbon = it }, 1, limits.ribbon)  // greetings have none
         Field("Untertitel", subline, { subline = it }, limits.sublineMin, limits.sublineMax, singleLine = false)
         highlights.forEachIndexed { i, h ->
             Field("Vorteil ${i + 1}", h, { v -> highlights = highlights.toMutableList().also { it[i] = v } }, 1, limits.highlight)

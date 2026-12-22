@@ -2,9 +2,19 @@
 # Triggered by the Android app (workflow_dispatch, fine-grained token with Actions: read/write only).
 # Inputs are only the post ID and the hash shown on the approval screen; caption and images
 # are read from the repo and re-verified by generator/publish.py.
+# A holiday greeting approved before its day is only marked "scheduled"; the schedule below posts it
+# on the day (publish.py --due) after re-checking it against the recorded approval.
 name: publish
 
 on:
+  schedule:
+    # Greeting days only. Times are UTC: Swiss time is UTC+1 in winter, UTC+2 in summer, so 06:07 UTC
+    # is the first run after 08:00 in summer and 07:07 UTC in winter. The later runs cover GitHub's
+    # delays and late approvals. Greetings are due at 08:00 Swiss time (config.json "greetings").
+    # Adding an occasion in config.json? Add its day here (tests/test_greetings.py checks this).
+    - cron: "7 6-10,13 25 12 *"     # Weihnachten
+    - cron: "7 6-10,13 1 1,8 *"     # Neujahr, 1. August
+    - cron: "7 6-10,13 * 3,4 0"     # Sundays in March/April: Ostern
   workflow_dispatch:
     inputs:
       post_id:
@@ -24,7 +34,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -71,5 +81,56 @@ jobs:
           git add -- "pending/${POST_ID}.json"
           if git diff --cached --quiet; then echo "no status change"; exit 0; fi
           git commit -m "Publish status for ${POST_ID}"
+          git pull --rebase --quiet origin main
+          git push origin HEAD:main
+
+  due:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write   # to commit the publish status in pending/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Anything scheduled?
+        id: check
+        run: |
+          if grep -lq '"status": "scheduled"' pending/*.json 2>/dev/null; then
+            echo "any=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "no scheduled post"
+          fi
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.check.outputs.any == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        if: steps.check.outputs.any == 'true'
+        run: pip install --disable-pip-version-check -r generator/requirements.txt
+
+      - name: Publish due posts
+        id: publish
+        if: steps.check.outputs.any == 'true'
+        env:
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
+        run: python generator/publish.py --due
+
+      - name: Commit publish status
+        if: always() && steps.publish.outcome != 'skipped'
+        run: |
+          git config user.name "nnclean-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- pending/*.json
+          if git diff --cached --quiet; then echo "no status change"; exit 0; fi
+          git commit -m "Publish scheduled posts"
           git pull --rebase --quiet origin main
           git push origin HEAD:main
