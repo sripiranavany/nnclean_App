@@ -4,6 +4,7 @@ import ch.nnclean.approve.data.AppJson
 import ch.nnclean.approve.data.GitHubClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
@@ -42,6 +43,13 @@ class ReportClient(
     suspend fun save(draft: ReportDraft): Int =
         call("save", draft.toJson())["no"]?.jsonPrimitive?.doubleOrNull?.toInt() ?: throw ReportException(UNEXPECTED)
 
+    /** Entries of the last 31 days (limit set in Code.gs). */
+    suspend fun list(): List<ReportEntry> {
+        val entries = call("list", null)["entries"] ?: throw ReportException(UNEXPECTED)
+        return runCatching { AppJson.decodeFromJsonElement(ListSerializer(ReportEntry.serializer()), entries) }
+            .getOrElse { throw ReportException(UNEXPECTED) }
+    }
+
     private suspend fun call(action: String, entry: JsonObject?): JsonObject = withContext(Dispatchers.IO) {
         val body = buildJsonObject {
             put("key", key)
@@ -57,13 +65,13 @@ class ReportClient(
         if (answerUrl == null || !answerFrom(answerUrl)) throw ReportException(NOT_PUBLIC)
         val text = http.newCall(Request.Builder().url(answerUrl).build()).execute().use { resp ->
             if (!resp.isSuccessful) throw ReportException(UNEXPECTED)
-            resp.peekBody(64 * 1024).string()
+            resp.peekBody(1024 * 1024).string()
         }
         val answer = runCatching { AppJson.parseToJsonElement(text).jsonObject }.getOrNull() ?: throw ReportException(UNEXPECTED)
         if (answer["ok"]?.jsonPrimitive?.booleanOrNull != true) throw ReportException(
             when (answer["error"]?.jsonPrimitive?.content) {
                 "unauthorized" -> "Zugangsschlüssel ungültig. Bitte in den Rapport-Einstellungen neu eintragen."
-                "invalid" -> "Die Tabelle hat den Eintrag abgelehnt. Bitte die Angaben prüfen."
+                "invalid" -> if (action == "list") OUTDATED else "Die Tabelle hat den Eintrag abgelehnt. Bitte die Angaben prüfen."
                 else -> "Fehler in der Google-Tabelle. Bitte später erneut senden."
             }
         )
@@ -73,6 +81,7 @@ class ReportClient(
     private companion object {
         val JSON = "application/json; charset=utf-8".toMediaType()
         const val UNEXPECTED = "Unerwartete Antwort von Google. Bitte später erneut senden."
+        const val OUTDATED = "Das Skript der Google-Tabelle ist veraltet. Bitte den neuen Code.gs einfügen und als neue Version bereitstellen."
         const val NOT_PUBLIC = "Google verlangt eine Anmeldung. In der Bereitstellung muss «Zugriff: Jeder» gewählt sein."
     }
 }

@@ -11,9 +11,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -31,9 +33,14 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
@@ -59,12 +66,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import ch.nnclean.approve.R
 import ch.nnclean.approve.data.ContentHash
 import ch.nnclean.approve.data.Limits
 import ch.nnclean.approve.data.PendingPost
@@ -78,43 +88,61 @@ import ch.nnclean.approve.share.WhatsAppShare
 fun App(vm: AppViewModel = viewModel(), reportVm: ReportViewModel = viewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
     val r by reportVm.state.collectAsStateWithLifecycle()
-    val isReport = s.screen == Screen.Report || s.screen == Screen.ReportSetup
-    // On a phone used only for reports the form is the start screen: "back" leaves the app.
-    BackHandler(enabled = s.screen != Screen.List && !(s.screen == Screen.Report && !s.hasGitHub)) { vm.back() }
+    val isReport = s.screen in setOf(Screen.Report, Screen.ReportForm, Screen.ReportSetup)
+    // Start page of a tab: shows the tabs, and "back" leaves the app.
+    val top = when (s.screen) {
+        Screen.List, Screen.Report -> true
+        Screen.Setup -> !s.hasGitHub
+        Screen.ReportSetup -> r.url == null
+        else -> false
+    }
+    BackHandler(enabled = !top) { vm.back() }
 
     val title = when (val sc = s.screen) {
-        Screen.Setup -> "Einstellungen"
-        Screen.List -> "nnclean Beiträge"
+        Screen.Setup -> if (top) "Beiträge einrichten" else "Einstellungen Beiträge"
+        Screen.List -> "Beiträge"
         is Screen.Detail -> "Beitrag ${sc.id}"
         is Screen.Edit -> "Bearbeiten ${sc.id}"
         Screen.Report -> "Tagesrapport"
-        Screen.ReportSetup -> "Tagesrapport einrichten"
+        Screen.ReportForm -> "Neuer Eintrag"
+        Screen.ReportSetup -> if (top) "Rapport einrichten" else "Einstellungen Rapport"
     }
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(title, fontWeight = FontWeight.Bold) },
+                title = { Text(title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = BrandPrimary, titleContentColor = Color.White,
                     actionIconContentColor = Color.White, navigationIconContentColor = Color.White),
-                navigationIcon = {
-                    if (s.screen != Screen.List && !(s.screen == Screen.Setup && !s.hasToken)) {
-                        TextButton(onClick = vm::back) { Text("‹ Zurück", color = Color.White) }
-                    }
-                },
+                navigationIcon = { if (!top) BarIcon(R.drawable.ic_back, "Zurück", vm::back) },
                 actions = {
                     if (s.screen == Screen.Report) {
-                        TextButton(onClick = { vm.navigate(Screen.ReportSetup) }) { Text("⚙", color = Color.White) }
+                        BarIcon(R.drawable.ic_refresh, "Neu laden", reportVm::load)
+                        BarIcon(R.drawable.ic_settings, "Einstellungen") { vm.navigate(Screen.ReportSetup) }
                     }
                     if (s.screen == Screen.List) {
-                        TextButton(onClick = vm::refresh) { Text("Neu laden", color = Color.White) }
-                        TextButton(onClick = { vm.navigate(Screen.Setup) }) { Text("⚙", color = Color.White) }
+                        BarIcon(R.drawable.ic_refresh, "Neu laden", vm::refresh)
+                        BarIcon(R.drawable.ic_settings, "Einstellungen") { vm.navigate(Screen.Setup) }
                     }
                 },
             )
         },
+        bottomBar = {
+            if (top) NavigationBar(containerColor = Color.White) {
+                NavigationBarItem(selected = isReport, onClick = vm::openReport, label = { Text("Rapport") },
+                    icon = { Icon(painterResource(R.drawable.ic_report), null) })
+                NavigationBarItem(selected = !isReport, onClick = vm::openPosts, label = { Text("Beiträge") },
+                    icon = { Icon(painterResource(R.drawable.ic_posts), null) })
+            }
+        },
+        floatingActionButton = {
+            if (s.screen == Screen.Report) ExtendedFloatingActionButton(
+                onClick = { vm.navigate(Screen.ReportForm) }, containerColor = BrandPrimary, contentColor = Color.White,
+                // The button hides its text from screen readers, so the icon carries the label.
+                icon = { Icon(painterResource(R.drawable.ic_add), "Neuer Eintrag") }, text = { Text("Neuer Eintrag") })
+        },
     ) { pad ->
-        Column(Modifier.padding(pad).fillMaxSize()) {
-            if (if (isReport) r.busy else s.loading || s.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+        Column(Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize()) {
+            if (if (isReport) r.busy || r.loading else s.loading || s.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (isReport) Banner(r.error, r.message, reportVm::dismissMessages) else Banner(s.error, s.message, vm::dismissMessages)
             Box(Modifier.weight(1f)) {
                 when (val sc = s.screen) {
@@ -122,13 +150,18 @@ fun App(vm: AppViewModel = viewModel(), reportVm: ReportViewModel = viewModel())
                     Screen.List -> ListScreen(s, vm)
                     is Screen.Detail -> DetailScreen(s, vm)
                     is Screen.Edit -> s.detail?.takeIf { it.post.id == sc.id }?.let { EditScreen(it.post, s.limits, s.busy, vm) }
-                    Screen.Report -> ReportScreen(r, reportVm)
+                    Screen.Report -> ReportListScreen(r, reportVm)
+                    Screen.ReportForm -> ReportFormScreen(r, reportVm, onSaved = vm::openReport)
                     Screen.ReportSetup -> ReportSetupScreen(r, reportVm, onConnected = vm::openReport)
                 }
             }
         }
     }
 }
+
+@Composable
+private fun BarIcon(icon: Int, label: String, onClick: () -> Unit) =
+    IconButton(onClick = onClick) { Icon(painterResource(icon), contentDescription = label) }
 
 @Composable
 private fun Banner(error: String?, message: String?, dismiss: () -> Unit) {
@@ -161,9 +194,6 @@ private fun SetupScreen(s: UiState, vm: AppViewModel) {
     var confirmDelete by remember { mutableStateOf(false) }
 
     Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (!s.hasGitHub) OutlinedButton(onClick = vm::openReport, modifier = Modifier.fillMaxWidth()) {
-            Text("Nur Tagesrapport verwenden")
-        }
         Text("GitHub-Repository", style = MaterialTheme.typography.titleMedium)
         OutlinedTextField(owner, { owner = it }, label = { Text("Benutzer / Organisation") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(repo, { repo = it }, label = { Text("Repository") }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -208,9 +238,6 @@ private fun SetupScreen(s: UiState, vm: AppViewModel) {
 private fun ListScreen(s: UiState, vm: AppViewModel) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item {
-            Button(onClick = vm::openReport, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Tagesrapport erfassen") }
-        }
         if (s.posts.isEmpty() && !s.loading) item {
             Text("Keine Beiträge gefunden. Der wöchentliche Entwurf erscheint hier.", modifier = Modifier.padding(8.dp))
         }

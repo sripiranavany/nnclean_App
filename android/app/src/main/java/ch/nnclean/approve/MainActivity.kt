@@ -1,7 +1,9 @@
 package ch.nnclean.approve
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -14,10 +16,20 @@ import ch.nnclean.approve.report.ReportStore
 import ch.nnclean.approve.ui.App
 import ch.nnclean.approve.ui.AppViewModel
 import ch.nnclean.approve.ui.NncleanTheme
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     private val vm: AppViewModel by viewModels()
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    /** The app is German only: also show Android's own parts (date picker) in German on any phone. */
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        applyOverrideConfiguration(Configuration().apply {
+            fontScale = 0f // 0 = keep the phone's text size
+            setLocale(Locale.forLanguageTag("de-CH"))
+        })
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,7 +48,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openFrom(intent: Intent?) {
-        if (Reminder.opensReport(intent)) vm.openReport()
+        if (Reminder.opensReport(intent)) vm.openReportForm()
         else Push.postIdFrom(intent)?.let(vm::openFromNotification)
     }
 }

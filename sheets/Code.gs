@@ -9,6 +9,7 @@
 var TAB = 'Tagesrapport';
 var HEADER = ['No', 'Datum', 'Tätigkeit', 'Rechnungsbeleg / Rechnungsbetrag', 'Barzahlung', 'Mitarbeit (Std)', 'ID'];
 var FORMATS = ['0', 'dd.mm.yyyy', 'General', 'General', '#,##0.00', '0.00', 'General'];
+var LIST_DAYS = 31; // how far back the app can read; keeps a leaked key from exposing older entries
 var ID_COL = 7; // hidden; lets the app retry after a lost connection without creating a second row
 
 /** Run once in the editor. Prints the key to paste into the app. */
@@ -30,6 +31,7 @@ function doPost(e) {
     var req = JSON.parse(e.postData.contents);
     if (!authorized_(req.key)) return json_({ ok: false, error: 'unauthorized' });
     if (req.action === 'ping') return json_({ ok: true });
+    if (req.action === 'list') return json_({ ok: true, entries: list_() });
     if (req.action !== 'save' || !valid_(req.entry)) return json_({ ok: false, error: 'invalid' });
     return json_({ ok: true, no: save_(req.entry) });
   } catch (err) {
@@ -77,6 +79,24 @@ function save_(x) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/** Entries of the last LIST_DAYS days, in sheet order, without their IDs. */
+function list_() {
+  var sheet = sheet_();
+  var last = sheet.getLastRow();
+  if (last < 2) return [];
+  var zone = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+  var from = Utilities.formatDate(new Date(Date.now() - LIST_DAYS * 86400000), zone, 'yyyy-MM-dd');
+  var entries = [];
+  sheet.getRange(2, 1, last - 1, ID_COL - 1).getValues().forEach(function (r) {
+    if (!(r[1] instanceof Date)) return; // e.g. a total row added by hand
+    var date = Utilities.formatDate(r[1], zone, 'yyyy-MM-dd');
+    if (date >= from) {
+      entries.push({ no: String(r[0]), date: date, work: String(r[2]), invoice: String(r[3]), cash: String(r[4]), hours: String(r[5]) });
+    }
+  });
+  return entries;
 }
 
 /** The leading apostrophe makes Sheets store plain text: never a formula, date or number. */

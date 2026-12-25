@@ -37,6 +37,7 @@ sealed interface Screen {
     data class Detail(val id: String) : Screen
     data class Edit(val id: String) : Screen
     data object Report : Screen
+    data object ReportForm : Screen
     data object ReportSetup : Screen
 }
 
@@ -127,8 +128,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val hasToken = tokens.load() != null
         _state.value = UiState(
             screen = when {
+                reports.configured -> Screen.Report // used every day; posts only once a week
                 repo != null && hasToken -> Screen.List
-                reports.configured -> Screen.Report
                 else -> Screen.Setup
             },
             repo = repo, hasToken = hasToken, tokenExpires = prefs.getString("token_expires", null),
@@ -175,15 +176,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             is Screen.Edit -> navigate(Screen.Detail(s.id))
             is Screen.Detail -> navigate(Screen.List)
             Screen.Setup -> if (_state.value.hasToken && _state.value.repo != null) navigate(Screen.List)
-            Screen.Report -> navigate(home())
-            Screen.ReportSetup -> navigate(if (reports.configured) Screen.Report else home())
-            Screen.List -> {}
+            Screen.ReportForm -> navigate(Screen.Report)
+            Screen.ReportSetup -> if (reports.configured) navigate(Screen.Report)
+            Screen.Report, Screen.List -> {}
         }
     }
 
-    private fun home() = if (_state.value.hasGitHub) Screen.List else Screen.Setup
-
+    // The two tabs. Each shows its own settings first if it isn't set up yet.
+    fun openPosts() = navigate(if (_state.value.hasGitHub) Screen.List else Screen.Setup)
     fun openReport() = navigate(if (reports.configured) Screen.Report else Screen.ReportSetup)
+
+    /** Reminder tap: straight to a new entry. */
+    fun openReportForm() = navigate(if (reports.configured) Screen.ReportForm else Screen.ReportSetup)
 
     // --- Settings -------------------------------------------------------------------------------
 

@@ -82,6 +82,8 @@ and sends. Details:
 ## Daily report (Tagesrapport)
 A daily reminder opens a form (Datum, Tätigkeit, Rechnungsbeleg/-betrag, Barzahlung, Mitarbeit in
 Stunden); each entry becomes a row in the owner's private Google Sheet. Setup: [sheets/README.md](../sheets/README.md).
+- Two tabs: **Rapport** (entries) and **Beiträge** (social posts). Rapport shows whether today already has
+  an entry and lists the last 31 days, read live from the sheet. View only: corrections are made in the sheet.
 - The app talks directly to the sheet's Apps Script, never through GitHub (public repo).
 - The reminder is a local alarm: default 18:00, adjustable, no Firebase needed. It is
   skipped if an entry for today was already saved. If it never appears, exclude
@@ -114,7 +116,7 @@ Stunden); each entry becomes a row in the owner's private Google Sheet. Setup: [
 | `report/Report.kt` | report entry, validation, settings on the phone |
 | `report/ReportClient.kt` | the only calls to the Google Sheet's web app |
 | `report/Reminder.kt` | daily alarm and notification |
-| `ui/ReportViewModel.kt`, `ui/ReportScreens.kt` | report form and its settings |
+| `ui/ReportViewModel.kt`, `ui/ReportScreens.kt` | report list, form and settings |
 | `share/WhatsAppShare.kt` | WhatsApp (Business) Status share Intent via FileProvider |
 
 All six build steps are in place.

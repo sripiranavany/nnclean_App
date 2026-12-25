@@ -28,17 +28,18 @@ URL, the web app URL or the access key.
 4. The **execution log** shows the 64-character access key. The tab `Tagesrapport` now exists.
 5. **Deploy → New deployment → Web app**: *Execute as* **Me**, *Who has access* **Anyone**. Copy the
    web app URL (ends in `/exec`).
-6. In the app: **Tagesrapport erfassen** (or **Nur Tagesrapport verwenden** on a phone without GitHub
-   token) → paste URL and key → **Prüfen und speichern** → choose the reminder time.
+6. In the app: tab **Rapport** (works without a GitHub token) → paste URL and key → **Prüfen und speichern** → choose the reminder time.
 
 Send URL and key to the phone privately (e.g. a password manager), not in a group chat.
 
-After changing `Code.gs`: **Deploy → Manage deployments → Edit → Version: New version**. The URL stays the same.
+After changing `Code.gs`: **Deploy → Manage deployments → Edit → Version: New version → Deploy**. The URL
+and the key stay the same. (*New deployment* would create a different URL.)
 
 ## Security
 - "Anyone" means anyone can *reach* the address, because the app has no Google login. Without the
   key the script refuses every request. The sheet itself stays private.
-- The key can only add an entry, or replace one whose random ID is known. It cannot read the sheet.
+- The key can add an entry, replace one whose random ID is known, and read the entries of the last
+  31 days (`LIST_DAYS`), which the app shows as a list. It cannot read anything older or any other tab.
 - The key is stored in the Script Properties and, encrypted with the Android Keystore, on the phone.
 - Text is stored as text, so an entry like `=IMPORTXML(…)` never runs as a formula.
 - **Phone lost or key seen by someone:** run `rotateKey` in the script editor, enter the new key in the app.

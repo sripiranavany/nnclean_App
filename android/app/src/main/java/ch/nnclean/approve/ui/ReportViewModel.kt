@@ -9,9 +9,11 @@ import ch.nnclean.approve.report.Reminder
 import ch.nnclean.approve.report.ReportClient
 import ch.nnclean.approve.report.ReportConfig
 import ch.nnclean.approve.report.ReportDraft
+import ch.nnclean.approve.report.ReportEntry
 import ch.nnclean.approve.report.ReportException
 import ch.nnclean.approve.report.ReportStore
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -26,6 +28,9 @@ data class ReportState(
     val reminderOn: Boolean = true,
     val reminderTime: LocalTime = LocalTime.of(18, 0),
     val draft: ReportDraft = ReportDraft(),
+    val entries: List<ReportEntry>? = null, // null = not loaded yet
+    val listError: String? = null,
+    val loading: Boolean = false,
     val busy: Boolean = false,
     val message: String? = null,
     val error: String? = null,
@@ -47,8 +52,40 @@ class ReportViewModel(app: Application, private val saved: SavedStateHandle) : A
         _state.update { it.copy(draft = draft) }
     }
 
+    private var loadJob: Job? = null
+
+    /** Reads the entries back from the sheet, so the list shows what is really stored there. */
+    fun load() {
+        val url = store.url ?: return
+        val key = store.key()
+        loadJob?.cancel()
+        _state.update { it.copy(loading = true, listError = null) }
+        loadJob = viewModelScope.launch {
+            try {
+                if (key == null) throw ReportException("Bitte den Zugangsschlüssel in den Einstellungen neu eintragen.")
+                val entries = ReportClient(url.toHttpUrl(), key).list()
+                val today = LocalDate.now().toString()
+                if (entries.any { it.date == today }) markDone(today)
+                _state.update { it.copy(loading = false, entries = entries) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: ReportException) {
+                _state.update { it.copy(loading = false, listError = e.message) }
+            } catch (_: IOException) {
+                _state.update { it.copy(loading = false, listError = "Keine Verbindung. Die Einträge konnten nicht geladen werden.") }
+            }
+        }
+    }
+
+    /** No reminder any more today. */
+    private fun markDone(today: String) {
+        store.doneOn = today
+        Reminder.dismiss(getApplication())
+    }
+
     /** An untouched form left open overnight should show today, not yesterday. */
     fun formOpened() {
+        dismissMessages()
         val d = _state.value.draft
         if (d == ReportDraft(id = d.id, date = d.date)) edit(ReportDraft())
     }
@@ -72,9 +109,10 @@ class ReportViewModel(app: Application, private val saved: SavedStateHandle) : A
     }
 
     fun disconnect() {
+        loadJob?.cancel()
         store.disconnect()
         Reminder.schedule(getApplication())
-        _state.update { it.copy(url = null, message = "Verbindung gelöscht.", error = null) }
+        _state.update { it.copy(url = null, entries = null, listError = null, loading = false, message = "Verbindung gelöscht.", error = null) }
     }
 
     fun setReminder(on: Boolean, time: LocalTime) {
@@ -84,23 +122,21 @@ class ReportViewModel(app: Application, private val saved: SavedStateHandle) : A
         _state.update { it.copy(reminderOn = on, reminderTime = time) }
     }
 
-    fun submit() {
+    fun submit(onSaved: () -> Unit) {
         val draft = _state.value.draft
         val url = store.url
         val key = store.key()
-        val problem = draft.problem() ?: if (url == null || key == null) "Bitte zuerst die Google-Tabelle verbinden (⚙)." else null
+        val problem = draft.problem() ?: if (url == null || key == null) "Bitte zuerst die Google-Tabelle in den Einstellungen verbinden." else null
         if (problem != null) {
             _state.update { it.copy(error = problem, message = null) }
             return
         }
         run {
             val no = ReportClient(url!!.toHttpUrl(), key!!).save(draft)
-            if (draft.date == LocalDate.now().toString()) {
-                store.doneOn = draft.date
-                Reminder.dismiss(getApplication())
-            }
+            if (draft.date == LocalDate.now().toString()) markDone(draft.date)
             edit(ReportDraft())
             _state.update { it.copy(message = "Eintrag Nr. $no gespeichert.") }
+            onSaved()
         }
     }
 

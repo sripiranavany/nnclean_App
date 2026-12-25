@@ -9,8 +9,10 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import java.math.RoundingMode
 import java.time.LocalDate
 import java.time.LocalTime
+import java.util.Locale
 import java.util.UUID
 
 /**
@@ -56,6 +58,43 @@ data class ReportDraft(
         /** "1'200.50", "1200,5" or "80"; null if it isn't a plain amount. */
         fun amount(s: String): Double? =
             s.trim().replace("'", "").replace("’", "").takeIf { AMOUNT.matches(it) }?.replace(',', '.')?.toDouble()
+    }
+}
+
+/** A row of the sheet, as shown in the list. All text: the owner may have edited cells by hand. */
+@Serializable
+data class ReportEntry(
+    val no: String,
+    val date: String,
+    val work: String,
+    val invoice: String = "",
+    val cash: String = "",
+    val hours: String = "",
+) {
+    val cashLabel: String? get() = label(cash) { "CHF ${chf(it)}" }
+    val hoursLabel: String? get() = label(hours) { "${plain(it)} Std" }
+    /** A whole number may be a receipt number, so only decimals are shown as an amount. */
+    val invoiceLabel: String? get() = label(invoice) { if (it % 1.0 == 0.0) invoice else "CHF ${chf(it)}" }
+
+    companion object {
+        private fun label(s: String, number: (Double) -> String): String? =
+            if (s.isBlank()) null else s.toDoubleOrNull()?.let(number) ?: s
+
+        fun chf(v: Double): String = String.format(Locale.ROOT, "%.2f", v)
+        fun plain(v: Double): String = v.toBigDecimal().setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+
+        /** "7.5 Std · CHF 120.00 bar", or null if there is nothing to add up. */
+        fun totals(entries: List<ReportEntry>): String? {
+            val hours = entries.sumOf { it.hours.toDoubleOrNull() ?: 0.0 }
+            val cash = entries.sumOf { it.cash.toDoubleOrNull() ?: 0.0 }
+            return listOfNotNull("${plain(hours)} Std".takeIf { hours > 0 }, "CHF ${chf(cash)} bar".takeIf { cash > 0 })
+                .joinToString(" · ").ifEmpty { null }
+        }
+
+        /** Newest day first; within a day the latest number first. */
+        fun byDay(entries: List<ReportEntry>): Map<String, List<ReportEntry>> =
+            entries.sortedWith(compareByDescending<ReportEntry> { it.date }.thenByDescending { it.no.toDoubleOrNull() ?: 0.0 })
+                .groupBy { it.date }
     }
 }
 

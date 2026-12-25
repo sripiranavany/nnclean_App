@@ -20,8 +20,8 @@ android {
         applicationId = "ch.nnclean.approve"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
     }
 
     // Release key lives outside the repo (see gradle.properties); without it the release APK is unsigned.

@@ -90,6 +90,34 @@ class ReportTest {
         assertEquals(0L, get.bodySize)
     }
 
+    @Test fun listsEntriesByDay() = runTest {
+        answer("""{"ok":true,"entries":[{"no":"1","date":"2026-12-23","work":"A","invoice":"0012","cash":"","hours":"3"},
+            {"no":"9","date":"2026-12-24","work":"B","invoice":"","cash":"120","hours":"4.5"},
+            {"no":"10","date":"2026-12-24","work":"C","invoice":"","cash":"offen","hours":"3"}]}""")
+        val days = ReportEntry.byDay(client().list())
+        assertEquals(listOf("2026-12-24", "2026-12-23"), days.keys.toList())
+        val (c, b) = days.getValue("2026-12-24")
+        assertEquals("10", c.no)
+        assertEquals("CHF 120.00", b.cashLabel)
+        assertEquals("4.5 Std", b.hoursLabel)
+        assertEquals("offen", c.cashLabel) // typed into the sheet by hand
+        assertNull(c.invoiceLabel)
+        assertEquals("0012", days.getValue("2026-12-23").single().invoiceLabel)
+        assertEquals("CHF 1850.50", c.copy(invoice = "1850.5").invoiceLabel)
+        assertEquals("7.5 Std · CHF 120.00 bar", ReportEntry.totals(listOf(b, c)))
+        assertNull(ReportEntry.totals(emptyList()))
+    }
+
+    @Test fun oldScriptIsExplained() = runTest {
+        answer("""{"ok":false,"error":"invalid"}""")
+        try {
+            client().list()
+            fail()
+        } catch (e: ReportException) {
+            assertTrue(e.message!!.contains("veraltet"))
+        }
+    }
+
     @Test fun loginRedirectIsNotFollowed() = runTest {
         redirect("/ServiceLogin")
         failsWith("Jeder")
