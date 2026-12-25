@@ -85,6 +85,7 @@ WhatsApp Status
 - Service priority for post rotation: cleaning and disposal = highest, moving = high. Use weighted rotation (e.g. cleaning 40%, disposal 35%, moving 25%), configurable in generator/config.json.
 - Fonts and colours: extract colours from the logo (Pillow / colorthief) and pick a professional look. Pick a clean, professional free font (Google Fonts, e.g. Inter, Poppins or Montserrat; check the logo's lettering for the closest match). Store them in one config file (generator/assets/brand.json) so they are easy to change.
 - Service area (CONFIRMED 2026-12-21): Zürich, Bern, Basel, Luzern, Lausanne, Lugano, Solothurn, Aarau, Wallisellen, Rüschlikon; posts say "in der ganzen Schweiz". All in generator/config.json `service_area` (cities, cantons for holidays: a holiday counts if nationwide or valid in at least half of the cantons; weather from Bern). Posts stay German only.
+- Daily report (Tagesrapport, 2026-12-25): app -> Apps Script web app -> private Google Sheet (`sheets/`), with an access key. Never via GitHub or this repo: the entries are private business data. Reminder is a local alarm in the app.
 - GitHub repo is PUBLIC, so GitHub Pages is free. Never commit secrets; tokens only in GitHub Secrets. Pending posts and generated images are public, so only commit content that is meant to be published.
 
 ## Security requirements (the repo is PUBLIC, follow these strictly)

@@ -19,19 +19,23 @@ interface TokenStore {
 }
 
 /**
- * The GitHub token, encrypted with an AES-256-GCM key that lives in the Android Keystore
+ * A secret (by default the GitHub token), encrypted with an AES-256-GCM key that lives in the Android Keystore
  * (not exportable, never leaves the device). Only the ciphertext is stored in app-private
  * SharedPreferences, which are excluded from backups. The token is never logged.
  */
-class KeystoreTokenStore(context: Context) : TokenStore {
-    private val prefs = context.getSharedPreferences("secure_token", Context.MODE_PRIVATE)
+class KeystoreTokenStore(
+    context: Context,
+    prefsName: String = "secure_token",
+    private val alias: String = "nnclean_github_token",
+) : TokenStore {
+    private val prefs = context.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
 
     private fun key(): SecretKey {
         val ks = KeyStore.getInstance(PROVIDER).apply { load(null) }
-        (ks.getEntry(ALIAS, null) as? KeyStore.SecretKeyEntry)?.let { return it.secretKey }
+        (ks.getEntry(alias, null) as? KeyStore.SecretKeyEntry)?.let { return it.secretKey }
         val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, PROVIDER)
         gen.init(
-            KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+            KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                 .setKeySize(256)
@@ -69,7 +73,7 @@ class KeystoreTokenStore(context: Context) : TokenStore {
     override fun clear() {
         prefs.edit(commit = true) { clear() }
         try {
-            KeyStore.getInstance(PROVIDER).apply { load(null) }.deleteEntry(ALIAS)
+            KeyStore.getInstance(PROVIDER).apply { load(null) }.deleteEntry(alias)
         } catch (_: GeneralSecurityException) {
         } catch (_: java.io.IOException) {
         }
@@ -77,7 +81,6 @@ class KeystoreTokenStore(context: Context) : TokenStore {
 
     private companion object {
         const val PROVIDER = "AndroidKeyStore"
-        const val ALIAS = "nnclean_github_token"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val IV = "iv"
         const val CT = "ct"

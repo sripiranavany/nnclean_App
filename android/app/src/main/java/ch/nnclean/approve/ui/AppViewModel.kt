@@ -16,6 +16,7 @@ import ch.nnclean.approve.data.RepoConfig
 import ch.nnclean.approve.data.Tokens
 import ch.nnclean.approve.data.WorkflowRun
 import ch.nnclean.approve.data.swissTime
+import ch.nnclean.approve.report.ReportStore
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -35,6 +36,8 @@ sealed interface Screen {
     data object List : Screen
     data class Detail(val id: String) : Screen
     data class Edit(val id: String) : Screen
+    data object Report : Screen
+    data object ReportSetup : Screen
 }
 
 /** A post with the banners as downloaded and the hash recomputed on this phone. */
@@ -62,7 +65,10 @@ data class UiState(
     val busy: Boolean = false,
     val message: String? = null,
     val error: String? = null,
-)
+) {
+    /** Approving posts is set up. The daily report works without it (e.g. on a staff phone). */
+    val hasGitHub: Boolean get() = repo != null && hasToken
+}
 
 /** Fields the owner can change on the edit screen; only changed ones are sent. */
 data class EditDraft(
@@ -110,6 +116,7 @@ fun editsJson(post: PendingPost, draft: EditDraft): String? {
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val tokens = KeystoreTokenStore(app)
+    private val reports = ReportStore(app)
     private val prefs = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state
@@ -119,7 +126,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val repo = savedRepo()
         val hasToken = tokens.load() != null
         _state.value = UiState(
-            screen = if (repo != null && hasToken) Screen.List else Screen.Setup,
+            screen = when {
+                repo != null && hasToken -> Screen.List
+                reports.configured -> Screen.Report
+                else -> Screen.Setup
+            },
             repo = repo, hasToken = hasToken, tokenExpires = prefs.getString("token_expires", null),
             sharedIds = prefs.getStringSet("whatsapp_shared", emptySet()).orEmpty().toSet(),
         )
@@ -164,9 +175,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             is Screen.Edit -> navigate(Screen.Detail(s.id))
             is Screen.Detail -> navigate(Screen.List)
             Screen.Setup -> if (_state.value.hasToken && _state.value.repo != null) navigate(Screen.List)
+            Screen.Report -> navigate(home())
+            Screen.ReportSetup -> navigate(if (reports.configured) Screen.Report else home())
             Screen.List -> {}
         }
     }
+
+    private fun home() = if (_state.value.hasGitHub) Screen.List else Screen.Setup
+
+    fun openReport() = navigate(if (reports.configured) Screen.Report else Screen.ReportSetup)
 
     // --- Settings -------------------------------------------------------------------------------
 

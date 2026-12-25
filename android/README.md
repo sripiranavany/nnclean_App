@@ -79,6 +79,16 @@ and sends. Details:
 - "Mit anderer App teilen …" opens the normal Android share sheet (e.g. no WhatsApp on the phone);
 - "Bereits geteilt" is only remembered on the phone (WhatsApp doesn't report back).
 
+## Daily report (Tagesrapport)
+A daily reminder opens a form (Datum, Tätigkeit, Rechnungsbeleg/-betrag, Barzahlung, Mitarbeit in
+Stunden); each entry becomes a row in the owner's private Google Sheet. Setup: [sheets/README.md](../sheets/README.md).
+- The app talks directly to the sheet's Apps Script, never through GitHub (public repo).
+- The reminder is a local alarm: default 18:00, adjustable, no Firebase needed. It is
+  skipped if an entry for today was already saved. If it never appears, exclude
+  the app from the phone's battery optimisation.
+- It works without a GitHub token, so a staff phone can use only this part.
+- Without a connection the form keeps its content; sending again never creates a duplicate row.
+
 ## Security (CLAUDE.md requirements)
 - Token: entered at first run, encrypted with an AES-256-GCM key in the **Android Keystore**, ciphertext
   in private SharedPreferences. Never logged (release builds also strip `android.util.Log`), never in a
@@ -101,6 +111,10 @@ and sends. Details:
 | `ui/AppViewModel.kt` | state, loading, approve / edit / regenerate / reject |
 | `ui/Screens.kt` | settings, list (+ recent workflow runs), preview, edit screen |
 | `push/Push.kt` | FCM topic subscription, notification channel, notification tap → post |
+| `report/Report.kt` | report entry, validation, settings on the phone |
+| `report/ReportClient.kt` | the only calls to the Google Sheet's web app |
+| `report/Reminder.kt` | daily alarm and notification |
+| `ui/ReportViewModel.kt`, `ui/ReportScreens.kt` | report form and its settings |
 | `share/WhatsAppShare.kt` | WhatsApp (Business) Status share Intent via FileProvider |
 
 All six build steps are in place.

@@ -75,15 +75,20 @@ import ch.nnclean.approve.share.WhatsAppShare
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun App(vm: AppViewModel = viewModel()) {
+fun App(vm: AppViewModel = viewModel(), reportVm: ReportViewModel = viewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
-    BackHandler(enabled = s.screen != Screen.List) { vm.back() }
+    val r by reportVm.state.collectAsStateWithLifecycle()
+    val isReport = s.screen == Screen.Report || s.screen == Screen.ReportSetup
+    // On a phone used only for reports the form is the start screen: "back" leaves the app.
+    BackHandler(enabled = s.screen != Screen.List && !(s.screen == Screen.Report && !s.hasGitHub)) { vm.back() }
 
     val title = when (val sc = s.screen) {
         Screen.Setup -> "Einstellungen"
         Screen.List -> "nnclean Beiträge"
         is Screen.Detail -> "Beitrag ${sc.id}"
         is Screen.Edit -> "Bearbeiten ${sc.id}"
+        Screen.Report -> "Tagesrapport"
+        Screen.ReportSetup -> "Tagesrapport einrichten"
     }
     Scaffold(
         topBar = {
@@ -97,6 +102,9 @@ fun App(vm: AppViewModel = viewModel()) {
                     }
                 },
                 actions = {
+                    if (s.screen == Screen.Report) {
+                        TextButton(onClick = { vm.navigate(Screen.ReportSetup) }) { Text("⚙", color = Color.White) }
+                    }
                     if (s.screen == Screen.List) {
                         TextButton(onClick = vm::refresh) { Text("Neu laden", color = Color.White) }
                         TextButton(onClick = { vm.navigate(Screen.Setup) }) { Text("⚙", color = Color.White) }
@@ -106,14 +114,16 @@ fun App(vm: AppViewModel = viewModel()) {
         },
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
-            if (s.loading || s.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            Banner(s.error, s.message, vm::dismissMessages)
+            if (if (isReport) r.busy else s.loading || s.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (isReport) Banner(r.error, r.message, reportVm::dismissMessages) else Banner(s.error, s.message, vm::dismissMessages)
             Box(Modifier.weight(1f)) {
                 when (val sc = s.screen) {
                     Screen.Setup -> SetupScreen(s, vm)
                     Screen.List -> ListScreen(s, vm)
                     is Screen.Detail -> DetailScreen(s, vm)
                     is Screen.Edit -> s.detail?.takeIf { it.post.id == sc.id }?.let { EditScreen(it.post, s.limits, s.busy, vm) }
+                    Screen.Report -> ReportScreen(r, reportVm)
+                    Screen.ReportSetup -> ReportSetupScreen(r, reportVm, onConnected = vm::openReport)
                 }
             }
         }
@@ -151,6 +161,9 @@ private fun SetupScreen(s: UiState, vm: AppViewModel) {
     var confirmDelete by remember { mutableStateOf(false) }
 
     Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (!s.hasGitHub) OutlinedButton(onClick = vm::openReport, modifier = Modifier.fillMaxWidth()) {
+            Text("Nur Tagesrapport verwenden")
+        }
         Text("GitHub-Repository", style = MaterialTheme.typography.titleMedium)
         OutlinedTextField(owner, { owner = it }, label = { Text("Benutzer / Organisation") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(repo, { repo = it }, label = { Text("Repository") }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -195,6 +208,9 @@ private fun SetupScreen(s: UiState, vm: AppViewModel) {
 private fun ListScreen(s: UiState, vm: AppViewModel) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item {
+            Button(onClick = vm::openReport, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Tagesrapport erfassen") }
+        }
         if (s.posts.isEmpty() && !s.loading) item {
             Text("Keine Beiträge gefunden. Der wöchentliche Entwurf erscheint hier.", modifier = Modifier.padding(8.dp))
         }
@@ -460,7 +476,7 @@ private fun Field(
 }
 
 @Composable
-private fun Confirm(title: String, text: String, yes: String, onYes: () -> Unit, onNo: () -> Unit) = AlertDialog(
+internal fun Confirm(title: String, text: String, yes: String, onYes: () -> Unit, onNo: () -> Unit) = AlertDialog(
     onDismissRequest = onNo,
     title = { Text(title) },
     text = { Text(text) },
