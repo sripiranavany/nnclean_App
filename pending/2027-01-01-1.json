@@ -1,6 +1,6 @@
 {
   "id": "2027-01-01-1",
-  "status": "approved_pending",
+  "status": "scheduled",
   "revision": 0,
   "created_at": "2026-12-28T05:20:02+00:00",
   "language": "de-CH",
@@ -63,5 +63,7 @@
   "publish": {
     "facebook": null,
     "instagram": null
-  }
+  },
+  "approved_sha256": "6272ae0ce69a2b87d4fec3547d6d4f8e0691f5048a97fddabc11e82724e04039",
+  "approved_at": "2026-12-28T11:51:47+00:00"
 }
