@@ -22,5 +22,13 @@
     "content_type": "before_after",
     "headline": "Sorgenfrei",
     "photo": "https://pixabay.com/photos/carton-boxes-movable-trash-recycle-2523981/"
+  },
+  {
+    "date": "2026-12-28",
+    "service": "cleaning",
+    "topic_id": "neujahr_neustart",
+    "content_type": "faq",
+    "headline": "Sauber starten",
+    "photo": "https://pixabay.com/photos/furniture-design-interior-room-6778195/"
   }
 ]

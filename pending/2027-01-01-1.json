@@ -1,0 +1,67 @@
+{
+  "id": "2027-01-01-1",
+  "status": "approved_pending",
+  "revision": 0,
+  "created_at": "2026-12-28T05:20:02+00:00",
+  "language": "de-CH",
+  "text_source": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "banner_text": {
+    "headline": "Ein gutes",
+    "headline_accent": "neues Jahr 2027!",
+    "ribbon": "",
+    "subline": "Wir wünschen Ihnen Gesundheit, Glück und viel Erfolg im kommenden Jahr. Vielen Dank für Ihr geschätztes Vertrauen.",
+    "highlights": []
+  },
+  "caption_body": "Zum Jahresbeginn möchten wir uns herzlich bei Ihnen für die treue Zusammenarbeit und das entgegengebrachte Vertrauen im vergangenen Jahr bedanken. Für das Jahr 2027 wünschen wir Ihnen von Herzen nur das Beste, gute Gesundheit und viel Erfolg bei all Ihren Vorhaben. Wir freuen uns sehr darauf, Sie auch im neuen Jahr begleiten zu dürfen. 🎇",
+  "caption": "Zum Jahresbeginn möchten wir uns herzlich bei Ihnen für die treue Zusammenarbeit und das entgegengebrachte Vertrauen im vergangenen Jahr bedanken. Für das Jahr 2027 wünschen wir Ihnen von Herzen nur das Beste, gute Gesundheit und viel Erfolg bei all Ihren Vorhaben. Wir freuen uns sehr darauf, Sie auch im neuen Jahr begleiten zu dürfen. 🎇\n\nKontakt: 076 761 79 37 | info@nnclean.ch | www.nnclean.ch\n\n#nnclean #Schweiz #Neujahr2027 #GutesNeuesJahr #Danke",
+  "hashtags": [
+    "#nnclean",
+    "#Schweiz",
+    "#Neujahr2027",
+    "#GutesNeuesJahr",
+    "#Danke"
+  ],
+  "images": {
+    "feed": "feed-0f21424e31.jpg",
+    "story": "story-30482a6629.jpg"
+  },
+  "photo_credit": {
+    "source": "Pixabay",
+    "photographer": "PublicDomainPictures",
+    "url": "https://pixabay.com/photos/black-burst-celebrate-celebration-17082/",
+    "tags": "firework, fireworks, pyrotechnic, celebration, festival, holiday, party, night, sky, burst, spark, glow, light, smoke, g"
+  },
+  "ai_generated": false,
+  "content_sha256": "6272ae0ce69a2b87d4fec3547d6d4f8e0691f5048a97fddabc11e82724e04039",
+  "context": {
+    "kind": "greeting",
+    "date": "2027-01-01",
+    "year": 2027,
+    "occasion": "neujahr",
+    "title": "Neujahr",
+    "season": "Winter",
+    "topic_id": "neujahr",
+    "service": "greeting",
+    "photo_query": "new year fireworks",
+    "photo_queries": [
+      "new year fireworks",
+      "new year celebration sparkler",
+      "fireworks night sky"
+    ],
+    "image_scene": "festive New Year fireworks over a calm Swiss lake at night",
+    "service_icon": "celebration"
+  },
+  "kind": "greeting",
+  "occasion": "neujahr",
+  "publish_at": "2027-01-01T07:00:00+00:00",
+  "publish_until": "2027-01-02T22:59:00+00:00",
+  "image_urls": {
+    "feed": "https://sripiranavany.github.io/nnclean_App/posts/2027-01-01-1/feed-0f21424e31.jpg",
+    "story": "https://sripiranavany.github.io/nnclean_App/posts/2027-01-01-1/story-30482a6629.jpg"
+  },
+  "publish": {
+    "facebook": null,
+    "instagram": null
+  }
+}

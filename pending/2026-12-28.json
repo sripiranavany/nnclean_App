@@ -1,0 +1,152 @@
+{
+  "id": "2026-12-28",
+  "status": "approved_pending",
+  "revision": 0,
+  "created_at": "2026-12-28T05:19:58+00:00",
+  "language": "de-CH",
+  "text_source": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "banner_text": {
+    "headline": "Sauber starten",
+    "headline_accent": "ins neue Jahr!",
+    "ribbon": "Professionelle Reinigung",
+    "subline": "Ein neues Jahr bietet die ideale Gelegenheit für eine gründliche Reinigung Ihrer Räumlichkeiten.",
+    "highlights": [
+      {
+        "icon": "cleaning_services",
+        "text": "Gründliche Reinigung"
+      },
+      {
+        "icon": "task_alt",
+        "text": "Zuverlässiger Service"
+      },
+      {
+        "icon": "location_on",
+        "text": "In der ganzen Schweiz"
+      }
+    ]
+  },
+  "caption_body": "Ein neues Jahr ist ein hervorragender Moment zum Ausmisten und für eine professionelle Grundreinigung. Wenn Sie sich von nicht mehr benötigten Gegenständen trennen möchten, unterstützt Sie nnclean kompetent. Wir übernehmen die Demontage sowie die fachgerechte Entsorgung inklusive Recycling für Sie. Starten Sie mit frischer Energie und sauberen Räumen in die kommenden Monate. Gerne sind wir in Bern, Zürich, Basel, Luzern und an vielen weiteren Orten der Schweiz für Sie im Einsatz. 🧹",
+  "caption": "Ein neues Jahr ist ein hervorragender Moment zum Ausmisten und für eine professionelle Grundreinigung. Wenn Sie sich von nicht mehr benötigten Gegenständen trennen möchten, unterstützt Sie nnclean kompetent. Wir übernehmen die Demontage sowie die fachgerechte Entsorgung inklusive Recycling für Sie. Starten Sie mit frischer Energie und sauberen Räumen in die kommenden Monate. Gerne sind wir in Bern, Zürich, Basel, Luzern und an vielen weiteren Orten der Schweiz für Sie im Einsatz. 🧹\n\nKontakt: 076 761 79 37 | info@nnclean.ch | www.nnclean.ch\n\n#nnclean #Schweiz #Reinigung #Entsorgung #NeuesJahr",
+  "hashtags": [
+    "#nnclean",
+    "#Schweiz",
+    "#Reinigung",
+    "#Entsorgung",
+    "#NeuesJahr"
+  ],
+  "images": {
+    "feed": "feed-47e1439615.jpg",
+    "story": "story-b4dcb63b76.jpg"
+  },
+  "photo_credit": {
+    "source": "Pixabay",
+    "photographer": "23555986",
+    "url": "https://pixabay.com/photos/furniture-design-interior-room-6778195/",
+    "tags": "furniture, design, interior, room, home, modern, apartment, house, decor, architecture, luxury, comfortable, hotel, cont"
+  },
+  "ai_generated": false,
+  "content_sha256": "8695746d71d05e874266382f062dd0cb7c551a96ef7d1672acd624da7bff51e1",
+  "context": {
+    "date": "2026-12-28",
+    "weekday": "Montag",
+    "season": "Winter",
+    "service_area": "in der ganzen Schweiz",
+    "service": "cleaning",
+    "service_label": "Reinigung",
+    "topic_id": "neujahr_neustart",
+    "topic_title": "Sauberer Start ins neue Jahr",
+    "topic_facts": [
+      "Ein neues Jahr ist ein guter Moment zum Ausmisten und für eine Grundreinigung.",
+      "nnclean entsorgt nicht mehr benötigte Gegenstände fachgerecht und mit Recycling."
+    ],
+    "photo_query": "minimalist living room",
+    "photo_queries": [
+      "minimalist living room",
+      "clean living room",
+      "bright interior"
+    ],
+    "image_scene": "a minimalist, freshly cleaned living room on a bright winter morning, calm and uncluttered",
+    "content_type": "faq",
+    "content_type_label": "Häufige Frage",
+    "content_type_instruction": "Eine typische Kundenfrage als Überschrift und eine klare, kurze Antwort im Text.",
+    "card_title": "Kurz erklärt",
+    "service_ribbon": "Professionelle Reinigung",
+    "service_icon": "cleaning_services",
+    "features": [
+      {
+        "icon": "home",
+        "title": "Wohnungs-\nreinigung",
+        "sub": "gründlich"
+      },
+      {
+        "icon": "key",
+        "title": "End-\nreinigung",
+        "sub": "mit Abgabegarantie"
+      },
+      {
+        "icon": "window",
+        "title": "Fenster-\nreinigung",
+        "sub": "streifenfrei"
+      },
+      {
+        "icon": "business",
+        "title": "Büro-\nreinigung",
+        "sub": "regelmässig"
+      }
+    ],
+    "default_highlights": [
+      {
+        "icon": "auto_awesome",
+        "text": "Gründlich bis ins Detail"
+      },
+      {
+        "icon": "task_alt",
+        "text": "Zuverlässig und sorgfältig"
+      },
+      {
+        "icon": "schedule",
+        "text": "Mehr Zeit für Sie"
+      },
+      {
+        "icon": "location_on",
+        "text": "In der ganzen Schweiz"
+      }
+    ],
+    "banner_fallback": {
+      "headline": "Sauberer Start",
+      "accent": "ins neue Jahr!"
+    },
+    "holidays": [
+      {
+        "date": "2026-12-26",
+        "name": "Stephanstag",
+        "days_from_now": -2
+      },
+      {
+        "date": "2027-01-01",
+        "name": "Neujahr",
+        "days_from_now": 4
+      }
+    ],
+    "weather": {
+      "ort": "Bern",
+      "days": 7,
+      "temp_max_avg_c": 6.7,
+      "temp_min_avg_c": 0.5,
+      "precipitation_total_mm": 57.5,
+      "wet_days": 4,
+      "snow_days": 3,
+      "dominant": "Schnee"
+    },
+    "warnings": []
+  },
+  "image_urls": {
+    "feed": "https://sripiranavany.github.io/nnclean_App/posts/2026-12-28/feed-47e1439615.jpg",
+    "story": "https://sripiranavany.github.io/nnclean_App/posts/2026-12-28/story-b4dcb63b76.jpg"
+  },
+  "publish": {
+    "facebook": null,
+    "instagram": null
+  }
+}
